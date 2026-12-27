@@ -148,8 +148,29 @@ export default function ProductPage() {
                   )}
                   {buyerMode === 'wholesale' && <span className="text-xs font-mono text-olive-300">/ piece (export slab)</span>}
                 </div>
-                <span className="text-xs font-mono text-bone-400">
-                  {product.stock > 0 ? `${product.stock} ready in Surat` : 'Sold out'}
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold border ${
+                    Number(product.stock) <= 0
+                      ? 'bg-red-50 text-red-700 border-red-200'
+                      : Number(product.stock) <= Number(product.low_stock_threshold || 5)
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-olive-100/80 text-olive-900 border-olive-300/40'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      Number(product.stock) <= 0
+                        ? 'bg-red-500'
+                        : Number(product.stock) <= Number(product.low_stock_threshold || 5)
+                          ? 'bg-amber-500'
+                          : 'bg-olive-500'
+                    }`}
+                  />
+                  {Number(product.stock) <= 0
+                    ? 'Out of Stock'
+                    : Number(product.stock) <= Number(product.low_stock_threshold || 5)
+                      ? `Only ${product.stock} left in stock`
+                      : `${product.stock} in stock · Ready in Surat`}
                 </span>
               </div>
             </div>
@@ -218,11 +239,14 @@ export default function ProductPage() {
                 </button>
               </div>
               <button
-                disabled={product.stock <= 0}
+                disabled={Number(product.stock) <= 0}
                 onClick={() => addToCart(product, { qty, size, color })}
-                className="btn-olive flex-1 rounded-lg disabled:opacity-50"
+                className="btn-olive flex-1 rounded-lg disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed"
               >
-                <ShoppingBag size={15} /> Add {qty} to Bag · {formatPrice(unitPrice * qty)}
+                <ShoppingBag size={15} />{' '}
+                {Number(product.stock) <= 0
+                  ? 'Out of Stock'
+                  : `Add ${qty} to Bag · ${formatPrice(unitPrice * qty)}`}
               </button>
               <button
                 onClick={() => toggleWishlist(product.id)}

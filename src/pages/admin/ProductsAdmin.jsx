@@ -165,14 +165,38 @@ export default function ProductsAdmin() {
                     <td className="py-3 pr-3">
                       <div className="flex items-center gap-1.5">
                         <input
+                          key={`${p.id}-${p.stock}`}
                           type="number"
+                          min={0}
                           defaultValue={p.stock}
                           onBlur={(e) => {
                             if (Number(e.target.value) !== Number(p.stock)) quickStockUpdate(p, e.target.value)
                           }}
-                          className={`w-16 bg-obsidian-950 border rounded px-2 py-1 font-mono text-xs ${isLow ? 'border-amber-500/50 text-amber-300' : 'border-olive-500/20 text-bone-100'}`}
+                          className={`w-16 bg-obsidian-950 border rounded px-2 py-1 font-mono text-xs ${
+                            Number(p.stock) <= 0
+                              ? 'border-red-400 text-red-600 bg-red-50 font-semibold'
+                              : isLow
+                                ? 'border-amber-500/50 text-amber-700'
+                                : 'border-olive-500/20 text-bone-100'
+                          }`}
                         />
-                        {isLow && <AlertTriangle size={14} className="text-amber-400" title="Low stock alert" />}
+                        {Number(p.stock) <= 0 ? (
+                          <span className="text-[9px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
+                            Out
+                          </span>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => quickStockUpdate(p, 0)}
+                              title="Mark Out of Stock"
+                              className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border border-red-200 text-red-600 hover:bg-red-50 whitespace-nowrap"
+                            >
+                              Set 0
+                            </button>
+                            {isLow && <AlertTriangle size={14} className="text-amber-500" title="Low stock alert" />}
+                          </>
+                        )}
                       </div>
                     </td>
                     <td className="py-3 pr-3">
