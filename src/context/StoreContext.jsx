@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { fetchSettings, fetchProducts } from '../lib/api'
 import { INITIAL_SETTINGS } from '../lib/localData'
+import { playAddToBag, playWishlist } from '../lib/sound'
 
 const StoreContext = createContext(null)
 
@@ -162,6 +163,7 @@ export function StoreProvider({ children }) {
         },
       ]
     })
+    playAddToBag()
     toast.success(`Added to bag · ${buyerMode === 'wholesale' ? 'Wholesale rate' : 'Retail'}`)
     setCartOpen(true)
   }
@@ -193,6 +195,7 @@ export function StoreProvider({ children }) {
   const toggleWishlist = (productId) => {
     setWishlist((prev) => {
       const exists = prev.includes(productId)
+      playWishlist()
       toast(exists ? 'Removed from wishlist' : 'Saved to wishlist', { icon: exists ? '✕' : '✦' })
       return exists ? prev.filter((id) => id !== productId) : [...prev, productId]
     })

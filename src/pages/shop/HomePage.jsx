@@ -440,6 +440,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Gold Hairline Divider */}
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-12"><div className="gold-divider" /></div>
+
       {/* ═══ 5. INTERACTIVE PRODUCT ARCHIVE ═══ */}
       <section className="py-14 sm:py-24 border-t border-olive-500/15 bg-obsidian-900/30">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
@@ -447,7 +450,7 @@ export default function HomePage() {
             <div>
               <div className="eyebrow mb-3"><Sparkles size={12} /> Meera Export Catalog</div>
               <h2 className="font-serif text-4xl sm:text-5xl font-light">
-                Signature <em className="italic text-olive-300">Arrivals</em>
+                Signature <em className="italic gold-shimmer-text">Arrivals</em>
               </h2>
             </div>
 
@@ -511,7 +514,7 @@ export default function HomePage() {
               <div>
                 <div className="eyebrow mb-3">Designer Houses</div>
                 <h2 className="font-serif text-4xl sm:text-5xl font-light">
-                  Shop by <em className="italic text-olive-300">Brand</em>
+                  Shop by <em className="italic gold-shimmer-text">Brand</em>
                 </h2>
                 <p className="text-sm text-bone-400 mt-2 max-w-xl">
                   Browse authentic sealed catalogs directly from top Pakistani designer houses.

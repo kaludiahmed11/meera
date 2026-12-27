@@ -206,7 +206,7 @@ export default function ProductCard({ product, index = 0, autoSlide = true }) {
                   type="button"
                   disabled={outOfStock}
                   onClick={() => addToCart(product, { size: product.sizes?.[0] || 'Unstitched' })}
-                  className="w-full h-9 sm:h-10 rounded-lg bg-olive-400 hover:bg-olive-900 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
+                  className="gold-btn-sheen w-full h-9 sm:h-10 rounded-lg bg-olive-400 hover:bg-olive-900 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
                 >
                   <ShoppingBag size={13} />
                   {outOfStock ? 'Out of Stock' : buyerMode === 'wholesale' ? `Add Set (MOQ ${product.moq || 4})` : 'Add to Bag'}

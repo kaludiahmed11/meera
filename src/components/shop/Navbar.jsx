@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Search, ShoppingBag, Heart, Menu, X, Globe, Sparkles, ArrowRight } from 'lucide-react'
+import { Search, ShoppingBag, Heart, Menu, X, Globe, Sparkles, ArrowRight, Volume2, VolumeX } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
 import { BrandLogo } from '../MotionPrimitives'
 import { fetchProducts } from '../../lib/api'
+import { isSoundEnabled, toggleSound, playWhoosh } from '../../lib/sound'
 
 export default function Navbar() {
   const {
@@ -12,6 +13,8 @@ export default function Navbar() {
     buyerMode, setBuyerMode, cartCount, setCartOpen, wishlist, openInquiry, waLink, formatPrice,
   } = useStore()
   const [scrolled, setScrolled] = useState(false)
+  const [scrollPct, setScrollPct] = useState(0)
+  const [soundOn, setSoundOn] = useState(isSoundEnabled)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -20,9 +23,18 @@ export default function Navbar() {
   const location = useLocation()
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 40)
+    const fn = () => {
+      setScrolled(window.scrollY > 40)
+      const docH = document.documentElement.scrollHeight - window.innerHeight
+      setScrollPct(docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0)
+    }
+    const syncSound = () => setSoundOn(isSoundEnabled())
     window.addEventListener('scroll', fn, { passive: true })
-    return () => window.removeEventListener('scroll', fn)
+    window.addEventListener('meera-sound-changed', syncSound)
+    return () => {
+      window.removeEventListener('scroll', fn)
+      window.removeEventListener('meera-sound-changed', syncSound)
+    }
   }, [])
 
   useEffect(() => {
@@ -50,7 +62,7 @@ export default function Navbar() {
   return (
     <>
       {/* Animated Announcement Marquee */}
-      <div className="relative z-40 bg-olive-950 overflow-hidden py-1.5 sm:py-2">
+      <div className="relative z-40 bg-olive-950 overflow-hidden py-1.5 sm:py-2 border-b border-[#C5A059]/40">
         <div className="flex w-max animate-marquee-slow hover:[animation-play-state:paused]">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-8 sm:gap-10 pr-8 sm:pr-10 text-[9px] sm:text-[10px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#E4ECE0]">
@@ -161,7 +173,17 @@ export default function Navbar() {
             </div>
 
             <button
-              onClick={() => setSearchOpen(true)}
+              type="button"
+              onClick={() => setSoundOn(toggleSound())}
+              className="p-2 sm:p-2.5 rounded-full text-bone-200 hover:text-[#9B7835] hover:bg-[#F9F4E8] transition"
+              title={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+              aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+            >
+              {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} className="text-bone-500" />}
+            </button>
+
+            <button
+              onClick={() => { playWhoosh(); setSearchOpen(true) }}
               className="p-2 sm:p-2.5 rounded-full text-bone-200 hover:text-olive-300 hover:bg-olive-100 transition"
               aria-label="Search products"
             >
@@ -190,6 +212,13 @@ export default function Navbar() {
               <span className="text-[11px] font-mono font-semibold">{cartCount}</span>
             </button>
           </div>
+        </div>
+        {/* Subtle Champagne Gold Scroll Progress Line */}
+        <div className="h-[2px] w-full bg-transparent overflow-hidden">
+          <div
+            className="h-full gold-hairline transition-[width] duration-150 ease-out"
+            style={{ width: `${scrollPct}%`, background: 'linear-gradient(90deg, #9B7835, #C5A059, #E8D5A3, #9B7835)' }}
+          />
         </div>
       </header>
 
