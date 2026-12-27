@@ -27,6 +27,7 @@ export default function HomePage() {
   const [brands, setBrands] = useState([])
   const [cur, setCur] = useState(0)
   const [filter, setFilter] = useState('all')
+  const [brandFilter, setBrandFilter] = useState('all')
   const heroRef = useRef(null)
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
@@ -47,6 +48,7 @@ export default function HomePage() {
       fetchHeroSlides(false).then(setSlides)
       fetchProducts().then(setProducts)
       fetchCategories().then(setCategories)
+      fetchBrands().then(setBrands)
     }
     window.addEventListener('meera-db-updated', refresh)
     return () => window.removeEventListener('meera-db-updated', refresh)
@@ -62,6 +64,27 @@ export default function HomePage() {
   const filteredProducts = filter === 'all' ? products : products.filter((p) => p.category === filter)
   const catGrid = categories.slice(0, 5)
   const brandNames = brands.length ? brands.map(b => b.name) : ['Adan Libas', 'Charizma', 'Ramsha', 'Tawakkal', 'Nureh', 'Al-Zohaib', 'Azure', 'Sadabhar', 'Mariyam']
+
+  // Brand-wise stats built from live products & brands (zero invented counts)
+  const brandCards = (() => {
+    const map = new Map()
+    for (const b of brands) {
+      map.set(b.name.toLowerCase(), { id: b.id, name: b.name, origin: b.origin || 'Pakistan', count: 0, image: '' })
+    }
+    for (const p of products) {
+      if (!p.brand) continue
+      const key = p.brand.toLowerCase()
+      if (!map.has(key)) map.set(key, { id: `br-${key}`, name: p.brand, origin: 'Pakistan', count: 0, image: '' })
+      const entry = map.get(key)
+      entry.count += 1
+      if (!entry.image && p.images?.[0]) entry.image = p.images[0]
+    }
+    return [...map.values()].filter((b) => b.count > 0).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  })()
+
+  const brandWiseProducts = brandFilter === 'all'
+    ? products
+    : products.filter((p) => (p.brand || '').toLowerCase() === brandFilter.toLowerCase())
 
   return (
     <div className="min-h-screen bg-obsidian-950 text-bone-100 relative overflow-x-clip">
@@ -466,6 +489,117 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ═══ 5B. BRAND CATEGORIES & BRAND-WISE COLLECTION ═══ */}
+      {brandCards.length > 0 && (
+        <section id="brands" className="py-14 sm:py-24 border-t border-olive-500/15 bg-white">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div>
+                <div className="eyebrow mb-3">Designer Houses</div>
+                <h2 className="font-serif text-4xl sm:text-5xl font-light">
+                  Shop by <em className="italic text-olive-300">Brand</em>
+                </h2>
+                <p className="text-sm text-bone-400 mt-2 max-w-xl">
+                  Browse authentic sealed catalogs directly from top Pakistani designer houses.
+                </p>
+              </div>
+              <Link to="/shop" className="btn-olive-outline w-fit">
+                All {brandCards.length} Brands <ArrowUpRight size={14} />
+              </Link>
+            </Reveal>
+
+            {/* Brand Category Cards Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-12">
+              {brandCards.map((b, idx) => (
+                <motion.div
+                  key={b.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25) }}
+                >
+                  <Link
+                    to={`/shop?brand=${encodeURIComponent(b.name)}`}
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-xl border border-[#E5E7DF] bg-obsidian-900 hover:border-olive-400/60 transition-all duration-400 shadow-sm"
+                  >
+                    <img
+                      src={b.image || '/images/prod-chiffon.jpg'}
+                      alt={b.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white/95 text-olive-900 font-mono text-[9px] font-semibold uppercase tracking-wider shadow-sm">
+                      {b.count} {b.count === 1 ? 'Design' : 'Catalogs'}
+                    </div>
+                    <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-4">
+                      <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-[#CFE0C2] mb-0.5">
+                        {b.origin}
+                      </div>
+                      <h3 className="font-serif text-lg sm:text-xl font-light text-white leading-tight flex items-center justify-between gap-1">
+                        <span className="truncate">{b.name}</span>
+                        <ArrowUpRight size={15} className="shrink-0 opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+                      </h3>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Interactive Brand-Wise Product Showcase */}
+            <div className="pt-8 border-t border-[#ECEEE7]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-olive-300">
+                  Browse Brand-Wise
+                </div>
+                {brandFilter !== 'all' && (
+                  <Link
+                    to={`/shop?brand=${encodeURIComponent(brandFilter)}`}
+                    className="text-xs font-mono uppercase tracking-[0.14em] text-olive-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    View all {brandFilter} <ArrowRight size={12} />
+                  </Link>
+                )}
+              </div>
+
+              <div className="flex gap-2 overflow-x-auto pb-4 mb-6 no-scrollbar">
+                <button
+                  type="button"
+                  onClick={() => setBrandFilter('all')}
+                  className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] whitespace-nowrap border transition ${
+                    brandFilter === 'all'
+                      ? 'border-olive-400 text-white bg-olive-400'
+                      : 'border-[#DFE2D8] bg-white text-bone-300 hover:border-olive-400 hover:text-olive-400'
+                  }`}
+                >
+                  All Brands ({products.length})
+                </button>
+                {brandCards.map((b) => (
+                  <button
+                    key={`tab-${b.id}`}
+                    type="button"
+                    onClick={() => setBrandFilter(b.name)}
+                    className={`px-4 py-2 rounded-full text-[11px] font-medium uppercase tracking-[0.14em] whitespace-nowrap border transition ${
+                      brandFilter.toLowerCase() === b.name.toLowerCase()
+                        ? 'border-olive-400 text-white bg-olive-400'
+                        : 'border-[#DFE2D8] bg-white text-bone-300 hover:border-olive-400 hover:text-olive-400'
+                    }`}
+                  >
+                    {b.name} ({b.count})
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                {brandWiseProducts.slice(0, 8).map((p, i) => (
+                  <ProductCard key={`bw-${p.id}`} product={p} index={i} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ═══ 6. INSTAGRAM REELS SLIDESHOW ═══ */}
       <ReelsSection />

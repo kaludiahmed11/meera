@@ -60,6 +60,20 @@ export default function ShopPage() {
     return list
   }, [products, category, brand, search, sort, stitch, onlyWish, wishlist])
 
+  const brandStats = useMemo(() => {
+    const counts = new Map()
+    for (const p of products) {
+      if (!p.brand) continue
+      const k = p.brand.toLowerCase()
+      counts.set(k, { name: p.brand, count: (counts.get(k)?.count || 0) + 1 })
+    }
+    for (const b of brands) {
+      const k = b.name.toLowerCase()
+      if (!counts.has(k)) counts.set(k, { name: b.name, count: 0 })
+    }
+    return [...counts.values()].filter((b) => b.count > 0).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  }, [products, brands])
+
   return (
     <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
       <Navbar />
@@ -68,7 +82,13 @@ export default function ShopPage() {
           <div>
             <div className="eyebrow mb-2">{onlyWish ? 'Saved Pieces' : 'Complete Archive'}</div>
             <h1 className="font-serif text-4xl sm:text-6xl font-light">
-              {onlyWish ? 'Your Wishlist' : category === 'all' ? 'Couture Catalogue' : categories.find(c => c.slug === category)?.name || category}
+              {onlyWish
+                ? 'Your Wishlist'
+                : brand !== 'all'
+                  ? brand
+                  : category === 'all'
+                    ? 'Couture Catalogue'
+                    : categories.find(c => c.slug === category)?.name || category}
             </h1>
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-bone-400 mt-3">
               {filtered.length} designs · Showing {buyerMode === 'wholesale' ? 'wholesale export pricing' : 'retail pricing'}
@@ -129,6 +149,37 @@ export default function ShopPage() {
             </button>
           )}
         </div>
+
+        {/* Quick Brand-Wise Pill Strip */}
+        {brandStats.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-5 no-scrollbar">
+            <button
+              type="button"
+              onClick={() => updateParam('brand', 'all')}
+              className={`px-3.5 py-1.5 rounded-full text-[10.5px] font-mono uppercase tracking-[0.14em] whitespace-nowrap border transition ${
+                brand === 'all'
+                  ? 'bg-olive-400 text-white border-olive-400'
+                  : 'bg-white border-[#DFE2D8] text-bone-300 hover:border-olive-400 hover:text-olive-400'
+              }`}
+            >
+              All Brands ({products.length})
+            </button>
+            {brandStats.map((b) => (
+              <button
+                key={b.name}
+                type="button"
+                onClick={() => updateParam('brand', b.name)}
+                className={`px-3.5 py-1.5 rounded-full text-[10.5px] font-mono uppercase tracking-[0.14em] whitespace-nowrap border transition ${
+                  brand.toLowerCase() === b.name.toLowerCase()
+                    ? 'bg-olive-400 text-white border-olive-400'
+                    : 'bg-white border-[#DFE2D8] text-bone-300 hover:border-olive-400 hover:text-olive-400'
+                }`}
+              >
+                {b.name} ({b.count})
+              </button>
+            ))}
+          </div>
+        )}
 
         {loading ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
