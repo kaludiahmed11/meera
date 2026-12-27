@@ -19,12 +19,25 @@ const NEW_SLIDE = {
 
 export default function HeroAdmin() {
   const [slides, setSlides] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const editorRef = useRef(null)
 
-  const load = () => fetchHeroSlides(true).then(setSlides)
+  const load = async () => {
+    setLoading(true)
+    setLoadError('')
+    try {
+      const data = await fetchHeroSlides(true)
+      setSlides(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setLoadError(err.message || 'Could not load hero banners')
+    } finally {
+      setLoading(false)
+    }
+  }
   useEffect(() => { load() }, [])
 
   const openEditor = (slide) => {
@@ -205,6 +218,37 @@ export default function HeroAdmin() {
         </form>
       )}
 
+      {loadError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex items-center justify-between gap-3 text-sm text-red-700">
+          <span>{loadError}</span>
+          <button type="button" onClick={load} className="btn-olive-outline py-1.5 px-3 text-xs rounded-lg">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((k) => (
+            <div key={k} className="glass-card rounded-2xl overflow-hidden animate-pulse">
+              <div className="h-44 bg-obsidian-900" />
+              <div className="p-4 space-y-2.5">
+                <div className="h-3 w-24 rounded bg-obsidian-900" />
+                <div className="h-5 w-3/4 rounded bg-obsidian-900" />
+                <div className="h-9 w-full rounded bg-obsidian-900 mt-3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : slides.length === 0 ? (
+        <div className="glass-card rounded-2xl p-10 text-center space-y-3">
+          <p className="font-serif text-2xl text-bone-100">No hero banners found</p>
+          <p className="text-xs text-bone-400">Click "Add New Banner" above or retry loading from Cloudflare D1.</p>
+          <button type="button" onClick={load} className="btn-olive-outline py-2 px-4 rounded-lg text-xs">
+            Reload Banners
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {slides.map((s) => (
           <div key={s.id} className="glass-card rounded-2xl overflow-hidden flex flex-col">
@@ -249,6 +293,7 @@ export default function HeroAdmin() {
           </div>
         ))}
       </div>
+      )}
     </div>
   )
 }
