@@ -1,9 +1,11 @@
 name = "meera"
+main = "worker.js"
 compatibility_date = "2024-12-01"
 
 # Cloudflare Workers Static Assets (serves Vite dist/ with SPA routing)
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 # Public environment variables
@@ -11,7 +13,12 @@ not_found_handling = "single-page-application"
 R2_PUBLIC_URL = ""
 STORE_DOMAIN = "https://www.meeraexport.com"
 
-# ── Optional: Uncomment after creating D1 & R2 in Cloudflare ─────────
+# ── After creating D1 & R2 in Cloudflare Dashboard, bind them in:
+#    Workers & Pages -> meera -> Settings -> Bindings
+#    - D1 Database binding name: DB     (database: meera-enterprise-db)
+#    - R2 Bucket binding name:   BUCKET (bucket:   meera-enterprise-media)
+#
+#    OR uncomment below and paste your real database_id:
 # [[d1_databases]]
 # binding = "DB"
 # database_name = "meera-enterprise-db"
