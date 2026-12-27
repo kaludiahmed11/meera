@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #141714;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FFFFFF;
+    color: #141714;
+  }
+
+  /* Custom Olive Scrollbar */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F4F4EE;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #C4CCBC;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3D6630;
+  }
+}
+
+@layer components {
+  .glass-dark {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(46, 79, 36, 0.14);
+    box-shadow: 0 24px 64px -24px rgba(20, 23, 20, 0.18);
+  }
+
+  .glass-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7DF;
+    box-shadow: 0 6px 24px -16px rgba(20, 23, 20, 0.1);
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300;
+  }
+  .glass-card-hover:hover {
+    border-color: rgba(46, 79, 36, 0.32);
+    box-shadow: 0 22px 48px -20px rgba(24, 36, 20, 0.16);
+  }
+
+  .btn-olive {
+    @apply inline-flex items-center justify-center gap-2 bg-olive-400 text-white font-semibold uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 transition-all duration-300 hover:bg-olive-900 active:scale-[0.98];
+  }
+
+  .btn-olive-outline {
+    @apply inline-flex items-center justify-center gap-2 border border-olive-400/50 text-olive-400 font-semibold uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 transition-all duration-300 hover:bg-olive-100 hover:border-olive-400;
+  }
+
+  .btn-ghost-dark {
+    @apply inline-flex items-center justify-center gap-2 border border-obsidian-700 text-bone-200 font-medium uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 transition-all duration-300 hover:border-bone-100 hover:bg-obsidian-900;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.32em] text-olive-300;
+  }
+
+  .input-dark {
+    @apply w-full bg-white border border-obsidian-700 rounded-lg px-4 py-2.5 text-sm text-bone-100 placeholder:text-bone-500 focus:outline-none focus:border-olive-400 focus:ring-2 focus:ring-olive-100 transition-all;
+  }
+
+  .label-dark {
+    @apply block text-[10.5px] font-semibold uppercase tracking-[0.15em] text-bone-400 mb-1.5;
+  }
+}
+
+.bg-grid-pattern {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(46, 79, 36, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 79, 36, 0.045) 1px, transparent 1px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hero-title-accent em {
+  font-style: italic;
+  color: #CFE0C2;
+  font-weight: 300;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; color: black !important; }
+}

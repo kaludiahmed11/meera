@@ -1,0 +1,26 @@
+name = "meera-enterprise"
+compatibility_date = "2024-12-01"
+pages_build_output_dir = "./dist"
+
+# Cloudflare D1 Database (SQLite at the edge)
+# Create with: npx wrangler d1 create meera-enterprise-db
+# Then paste the returned database_id below
+[[d1_databases]]
+binding = "DB"
+database_name = "meera-enterprise-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Cloudflare R2 Object Storage (Zero-egress images & banners)
+# Create with: npx wrangler r2 bucket create meera-enterprise-media
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "meera-enterprise-media"
+
+# Public environment variables (set secrets via `wrangler pages secret put`)
+[vars]
+R2_PUBLIC_URL = ""
+STORE_DOMAIN = "https://www.meeraexport.com"
+# Set these as encrypted secrets in Cloudflare Dashboard / Wrangler:
+# - JWT_SECRET (long random string for HMAC-SHA256 admin auth tokens)
+# - ADMIN_EMAIL (default: admin@meeraexport.com)
+# - ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD for initial bootstrap)
