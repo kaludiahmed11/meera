@@ -171,13 +171,13 @@ export default function ProductCard({ product, index = 0 }) {
               <div className="flex items-end justify-between gap-1 pt-2 border-t border-[#ECEEE7]">
                 <div className="min-w-0">
                   <div className="font-mono text-xs sm:text-sm font-semibold text-bone-100 flex items-center flex-wrap gap-x-1.5">
-                    <span>{formatPrice(activePrice)}</span>
-                    {buyerMode === 'retail' && product.original_price > product.price && (
+                    <span>{Number(activePrice) > 0 ? formatPrice(activePrice) : 'Ask Price'}</span>
+                    {buyerMode === 'retail' && Number(activePrice) > 0 && product.original_price > product.price && (
                       <span className="text-[10px] font-normal text-bone-500 line-through">
                         {formatPrice(product.original_price)}
                       </span>
                     )}
-                    {buyerMode === 'wholesale' && (
+                    {buyerMode === 'wholesale' && Number(activePrice) > 0 && (
                       <span className="text-[9px] font-normal text-olive-300">/ pc</span>
                     )}
                   </div>
@@ -192,15 +192,26 @@ export default function ProductCard({ product, index = 0 }) {
                 )}
               </div>
 
-              <button
-                type="button"
-                disabled={outOfStock}
-                onClick={() => addToCart(product, { size: product.sizes?.[0] || 'Unstitched' })}
-                className="w-full h-9 sm:h-10 rounded-lg bg-olive-400 hover:bg-olive-900 disabled:opacity-50 text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
-              >
-                <ShoppingBag size={13} />
-                {outOfStock ? 'Sold Out' : buyerMode === 'wholesale' ? `Add Set (MOQ ${product.moq || 4})` : 'Add to Bag'}
-              </button>
+              {Number(activePrice) > 0 ? (
+                <button
+                  type="button"
+                  disabled={outOfStock}
+                  onClick={() => addToCart(product, { size: product.sizes?.[0] || 'Unstitched' })}
+                  className="w-full h-9 sm:h-10 rounded-lg bg-olive-400 hover:bg-olive-900 disabled:opacity-50 text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
+                >
+                  <ShoppingBag size={13} />
+                  {outOfStock ? 'Sold Out' : buyerMode === 'wholesale' ? `Add Set (MOQ ${product.moq || 4})` : 'Add to Bag'}
+                </button>
+              ) : (
+                <a
+                  href={`https://wa.me/918141613360?text=${encodeURIComponent(product.whatsapp_msg || `Hi Meera Export! Please share price & booking details for *${product.name}*.`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full h-9 sm:h-10 rounded-lg bg-wa hover:brightness-95 text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
+                >
+                  Book on WhatsApp
+                </a>
+              )}
             </div>
           </div>
         </div>

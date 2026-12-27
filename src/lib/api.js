@@ -10,7 +10,7 @@ import {
 } from './localData'
 
 const TOKEN_KEY = 'meera_cf_token'
-const DB_KEY = 'meera_enterprise_local_db_v4'
+const DB_KEY = 'meera_enterprise_local_db_v9'
 
 let backendMode = 'detecting' // 'cloudflare' | 'local'
 let detectPromise = null
