@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Heart, Eye, ShoppingBag, Star, Layers } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Heart, ShoppingBag, Star, Layers } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
 import { SpotlightCard } from '../MotionPrimitives'
 
 export default function ProductCard({ product, index = 0 }) {
-  const { formatPrice, buyerMode, getActivePrice, addToCart, wishlist, toggleWishlist, setQuickViewProduct } = useStore()
-  const [hovered, setHovered] = useState(false)
+  const { formatPrice, buyerMode, getActivePrice, addToCart, wishlist, toggleWishlist } = useStore()
+  const images = (product.images || []).filter(Boolean)
+  const slides = images.length ? images : ['/images/prod-chiffon.jpg']
+  const [imgIdx, setImgIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const touchStartX = useRef(null)
+
   const wished = wishlist.includes(product.id)
   const activePrice = getActivePrice(product)
   const outOfStock = Number(product.stock) <= 0
@@ -16,109 +21,137 @@ export default function ProductCard({ product, index = 0 }) {
     ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
     : 0
 
+  // Auto-advance product images smoothly (staggered per card)
+  useEffect(() => {
+    if (paused || slides.length < 2) return
+    const timer = setInterval(() => {
+      setImgIdx((prev) => (prev + 1) % slides.length)
+    }, 3400 + (index % 4) * 550)
+    return () => clearInterval(timer)
+  }, [paused, slides.length, index])
+
+  // Touch swipe handler for mobile sliding
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX
+    setPaused(true)
+  }
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return
+    const diff = e.changedTouches[0].clientX - touchStartX.current
+    if (slides.length > 1 && Math.abs(diff) > 35) {
+      e.preventDefault()
+      if (diff < 0) setImgIdx((prev) => (prev + 1) % slides.length)
+      else setImgIdx((prev) => (prev - 1 + slides.length) % slides.length)
+    }
+    touchStartX.current = null
+    setPaused(false)
+  }
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6, delay: Math.min(index * 0.06, 0.36), ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      className="h-full"
     >
       <SpotlightCard className="group h-full rounded-xl glass-card-hover">
         <div
           className="flex flex-col h-full"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
         >
-          {/* Image Stage */}
-          <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl bg-obsidian-900">
-            <Link to={`/product/${product.id}`} className="block w-full h-full">
-              <img
-                src={product.images?.[0] || '/images/prod-chiffon.jpg'}
-                alt={product.name}
-                loading="lazy"
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                  hovered && product.images?.[1] ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
-                } ${hovered ? 'scale-105' : ''}`}
-              />
-              {product.images?.[1] && (
-                <img
-                  src={product.images[1]}
-                  alt={`${product.name} alternate view`}
+          {/* Auto-Sliding & Swipeable Image Stage */}
+          <div
+            className="relative aspect-[3/4] overflow-hidden rounded-t-xl bg-obsidian-900 select-none"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <Link to={`/product/${product.id}`} className="block w-full h-full relative">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={`${product.id}-${imgIdx}`}
+                  src={slides[imgIdx]}
+                  alt={product.name}
                   loading="lazy"
-                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                    hovered ? 'opacity-100 scale-100' : 'opacity-0 scale-110'
-                  }`}
+                  initial={{ opacity: 0.35, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.35 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 w-full h-full object-cover object-top"
                 />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
             </Link>
 
             {/* Top Badges */}
-            <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+            <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
               {product.badge && (
-                <span className="px-2.5 py-1 text-[9px] font-mono font-semibold uppercase tracking-[0.16em] bg-white/95 backdrop-blur-md text-olive-900 border border-[#DFE2D8] rounded-sm shadow-sm">
+                <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[9px] font-mono font-semibold uppercase tracking-[0.14em] bg-white/95 backdrop-blur-md text-olive-900 border border-[#DFE2D8] rounded-sm shadow-sm w-fit">
                   {product.badge}
                 </span>
               )}
               {discountPct > 0 && buyerMode === 'retail' && (
-                <span className="px-2 py-0.5 text-[9px] font-mono font-semibold bg-olive-400 text-white rounded-sm w-fit shadow-sm">
+                <span className="px-1.5 py-0.5 text-[8.5px] sm:text-[9px] font-mono font-semibold bg-olive-400 text-white rounded-sm w-fit shadow-sm">
                   -{discountPct}%
                 </span>
               )}
               {buyerMode === 'wholesale' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-mono font-semibold bg-olive-950 text-white rounded-sm w-fit shadow-sm">
-                  <Layers size={10} /> MOQ {product.moq || 4}
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[8.5px] sm:text-[9px] font-mono font-semibold bg-olive-950 text-white rounded-sm w-fit shadow-sm">
+                  <Layers size={9} /> MOQ {product.moq || 4}
                 </span>
               )}
             </div>
 
             {/* Wishlist Button */}
             <button
+              type="button"
               onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-3 right-3 z-10 h-9 w-9 rounded-full backdrop-blur-md flex items-center justify-center border transition-all duration-300 shadow-sm ${
+              className={`absolute top-2.5 right-2.5 z-10 h-8 w-8 sm:h-9 sm:w-9 rounded-full backdrop-blur-md flex items-center justify-center border transition-all duration-300 shadow-sm ${
                 wished
                   ? 'bg-olive-400 border-olive-400 text-white'
                   : 'bg-white/90 border-[#DFE2D8] text-bone-100 hover:border-olive-400 hover:text-olive-400'
               }`}
               aria-label="Toggle wishlist"
             >
-              <Heart size={15} fill={wished ? 'currentColor' : 'none'} />
+              <Heart size={14} fill={wished ? 'currentColor' : 'none'} />
             </button>
 
+            {/* Slider Pagination Dots */}
+            {slides.length > 1 && (
+              <div className="absolute bottom-2.5 inset-x-0 z-10 flex items-center justify-center gap-1.5">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Show image ${i + 1}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setImgIdx(i)
+                    }}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      i === imgIdx ? 'w-5 bg-white shadow' : 'w-1.5 bg-white/55 hover:bg-white/85'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
             {outOfStock && (
-              <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] flex items-center justify-center z-10">
-                <span className="px-4 py-2 border border-red-300 bg-red-50 text-red-700 font-mono text-[10px] font-semibold uppercase tracking-[0.22em]">
+              <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] flex items-center justify-center z-20">
+                <span className="px-3.5 py-1.5 border border-red-300 bg-red-50 text-red-700 font-mono text-[10px] font-semibold uppercase tracking-[0.2em]">
                   Sold Out
                 </span>
               </div>
             )}
-
-            {/* Desktop Hover Action Bar */}
-            <div
-              className={`hidden sm:flex absolute inset-x-3 bottom-3 z-20 gap-2 transition-all duration-300 ${
-                hovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
-              }`}
-            >
-              <button
-                onClick={() => setQuickViewProduct(product)}
-                className="flex-1 h-10 bg-white/95 hover:bg-white border border-[#D4D6CC] text-bone-100 text-[10px] font-semibold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 backdrop-blur-md transition shadow-sm"
-              >
-                <Eye size={13} /> Quick View
-              </button>
-              <button
-                disabled={outOfStock}
-                onClick={() => addToCart(product, { size: product.sizes?.[0] || 'Unstitched' })}
-                className="flex-1 h-10 bg-olive-400 hover:bg-olive-900 disabled:opacity-50 text-white text-[10px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 transition shadow-sm"
-              >
-                <ShoppingBag size={13} /> {buyerMode === 'wholesale' ? 'Add Set' : 'Add'}
-              </button>
-            </div>
           </div>
 
-          {/* Info */}
-          <div className="p-3 sm:p-4 flex flex-col flex-1">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.16em] sm:tracking-[0.2em] text-olive-300 truncate">
+          {/* Info + Clean Single Add to Bag Action (no View button) */}
+          <div className="p-2.5 sm:p-4 flex flex-col flex-1">
+            <div className="flex items-center justify-between gap-1.5 mb-1">
+              <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] sm:tracking-[0.2em] text-olive-300 truncate">
                 {product.brand || 'Meera Couture'}
               </span>
               <span className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] font-mono text-bone-400 shrink-0">
@@ -128,49 +161,44 @@ export default function ProductCard({ product, index = 0 }) {
 
             <Link
               to={`/product/${product.id}`}
-              className="font-serif text-base sm:text-lg leading-snug text-bone-100 group-hover:text-olive-200 transition line-clamp-2 mb-2.5 sm:mb-3"
+              className="font-serif text-[15px] sm:text-lg leading-snug text-bone-100 group-hover:text-olive-200 transition line-clamp-2 mb-2 sm:mb-2.5"
             >
               {product.name}
             </Link>
 
-            <div className="mt-auto flex items-end justify-between gap-1.5 pt-2 border-t border-olive-500/10">
-              <div className="min-w-0">
-                <div className="font-mono text-xs sm:text-sm font-semibold text-bone-100 flex items-center flex-wrap gap-x-1.5">
-                  <span>{formatPrice(activePrice)}</span>
-                  {buyerMode === 'retail' && product.original_price > product.price && (
-                    <span className="text-[10px] sm:text-[11px] font-normal text-bone-500 line-through">
-                      {formatPrice(product.original_price)}
-                    </span>
-                  )}
-                  {buyerMode === 'wholesale' && (
-                    <span className="text-[9px] font-normal text-olive-300">/ pc</span>
-                  )}
+            <div className="mt-auto space-y-2.5">
+              <div className="flex items-end justify-between gap-1 pt-2 border-t border-[#ECEEE7]">
+                <div className="min-w-0">
+                  <div className="font-mono text-xs sm:text-sm font-semibold text-bone-100 flex items-center flex-wrap gap-x-1.5">
+                    <span>{formatPrice(activePrice)}</span>
+                    {buyerMode === 'retail' && product.original_price > product.price && (
+                      <span className="text-[10px] font-normal text-bone-500 line-through">
+                        {formatPrice(product.original_price)}
+                      </span>
+                    )}
+                    {buyerMode === 'wholesale' && (
+                      <span className="text-[9px] font-normal text-olive-300">/ pc</span>
+                    )}
+                  </div>
+                  <div className="text-[9px] sm:text-[10px] text-bone-500 mt-0.5 truncate">
+                    {product.stitch_type} · {product.fabric}
+                  </div>
                 </div>
-                <div className="text-[9px] sm:text-[10px] text-bone-500 mt-0.5 truncate">
-                  {product.stitch_type} · {product.fabric}
-                </div>
+                {lowStock && (
+                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-amber-700 font-semibold shrink-0">
+                    {product.stock} left
+                  </span>
+                )}
               </div>
-              {lowStock && (
-                <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-amber-700 font-semibold shrink-0">
-                  {product.stock} left
-                </span>
-              )}
-            </div>
 
-            {/* Mobile Touch Actions */}
-            <div className="flex sm:hidden gap-1.5 mt-2.5">
               <button
-                onClick={() => setQuickViewProduct(product)}
-                className="flex-1 h-8 rounded bg-obsidian-900 border border-olive-500/30 text-bone-200 text-[9px] font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-1 active:scale-95 transition"
-              >
-                <Eye size={11} /> View
-              </button>
-              <button
+                type="button"
                 disabled={outOfStock}
                 onClick={() => addToCart(product, { size: product.sizes?.[0] || 'Unstitched' })}
-                className="flex-1 h-8 rounded bg-olive-400 disabled:opacity-50 text-white text-[9px] font-bold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-1 active:scale-95 transition"
+                className="w-full h-9 sm:h-10 rounded-lg bg-olive-400 hover:bg-olive-900 disabled:opacity-50 text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
               >
-                <ShoppingBag size={11} /> {buyerMode === 'wholesale' ? 'Set' : 'Add'}
+                <ShoppingBag size={13} />
+                {outOfStock ? 'Sold Out' : buyerMode === 'wholesale' ? `Add Set (MOQ ${product.moq || 4})` : 'Add to Bag'}
               </button>
             </div>
           </div>

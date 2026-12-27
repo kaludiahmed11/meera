@@ -94,7 +94,7 @@ export default function ShopPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2.5 py-6">
+        <div className="flex items-center gap-2 py-5 overflow-x-auto no-scrollbar sm:flex-wrap">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-olive-300 mr-2">
             <SlidersHorizontal size={13} /> Filters
           </span>

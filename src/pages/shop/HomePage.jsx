@@ -64,11 +64,11 @@ export default function HomePage() {
   const brandNames = brands.length ? brands.map(b => b.name) : ['Adan Libas', 'Charizma', 'Ramsha', 'Tawakkal', 'Nureh', 'Al-Zohaib', 'Azure', 'Sadabhar', 'Mariyam']
 
   return (
-    <div className="min-h-screen bg-obsidian-950 text-bone-100 relative">
+    <div className="min-h-screen bg-obsidian-950 text-bone-100 relative overflow-x-clip">
       <Navbar />
 
-      {/* ═══ 1. CINEMATIC PARALLAX HERO ═══ */}
-      <section ref={heroRef} className="relative h-[82svh] sm:h-[86vh] min-h-[540px] sm:min-h-[600px] max-h-[860px] overflow-hidden bg-[#182414]">
+      {/* ═══ 1. CINEMATIC PARALLAX HERO (Mobile-First, Zero Clipping) ═══ */}
+      <section ref={heroRef} className="relative min-h-[500px] sm:min-h-[600px] h-[72svh] sm:h-[85vh] max-h-[860px] overflow-hidden bg-[#182414]">
         <AnimatePresence mode="wait">
           {activeSlide && (
             <motion.div
@@ -76,24 +76,31 @@ export default function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0"
             >
               <motion.div
                 style={{ y: heroImgY }}
-                initial={{ scale: 1.08 }}
+                initial={{ scale: 1.07 }}
                 animate={{ scale: 1 }}
-                transition={{ duration: 7, ease: 'easeOut' }}
+                transition={{ duration: 6.5, ease: 'easeOut' }}
                 className="absolute inset-0"
               >
                 <img
                   src={activeSlide.image_url || '/images/hero-1.jpg'}
                   alt={activeSlide.title}
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-[76%_top] sm:object-top"
                 />
               </motion.div>
+              {/* Strong mobile readability gradient + editorial desktop gradient */}
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 sm:hidden"
+                style={{
+                  background: 'linear-gradient(to top, rgba(16,24,14,0.92) 0%, rgba(16,24,14,0.58) 52%, rgba(16,24,14,0.28) 100%)',
+                }}
+              />
+              <div
+                className="absolute inset-0 hidden sm:block"
                 style={{
                   background: `linear-gradient(100deg, rgba(16,24,14,0.88) 0%, rgba(18,28,16,${activeSlide.overlay_opacity || 0.52}) 45%, rgba(16,24,14,0.12) 100%)`,
                 }}
@@ -102,60 +109,60 @@ export default function HomePage() {
           )}
         </AnimatePresence>
 
-        {/* Hero Copy (Crisp White on Photography) */}
+        {/* Hero Copy */}
         <motion.div
           style={{ y: heroTextY, opacity: heroOpacity }}
-          className="relative z-10 h-full max-w-[1440px] mx-auto px-4 sm:px-8 flex flex-col justify-center"
+          className="relative z-10 h-full max-w-[1440px] mx-auto px-4 sm:px-8 flex flex-col justify-end pb-20 sm:pb-0 sm:justify-center"
         >
           {activeSlide && (
-            <div className="max-w-2xl">
+            <div className="max-w-xl sm:max-w-2xl">
               <motion.div
                 key={`ey-${activeSlide.id}`}
-                initial={{ opacity: 0, x: -16 }}
+                initial={{ opacity: 0, x: -14 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.15 }}
-                className="inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#CFE0C2] mb-5"
+                transition={{ duration: 0.55, delay: 0.12 }}
+                className="inline-flex items-center gap-2.5 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.26em] sm:tracking-[0.34em] text-[#CFE0C2] mb-3 sm:mb-5"
               >
-                <span className="h-[1px] w-10 bg-[#CFE0C2]" />
-                {activeSlide.eyebrow}
+                <span className="h-[1px] w-7 sm:w-10 bg-[#CFE0C2]" />
+                <span className="truncate">{activeSlide.eyebrow}</span>
               </motion.div>
 
               <motion.h1
                 key={`ttl-${activeSlide.id}`}
-                initial={{ opacity: 0, y: 28 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="font-serif text-5xl sm:text-6xl lg:text-[80px] font-light leading-[0.98] tracking-[-0.02em] text-white"
+                transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="font-serif text-[38px] leading-[1.03] sm:text-6xl lg:text-[80px] sm:leading-[0.98] font-light tracking-[-0.02em] text-white"
               >
                 <FormattedTitle text={activeSlide.title} />
               </motion.h1>
 
               <motion.p
                 key={`desc-${activeSlide.id}`}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.42 }}
-                className="text-sm sm:text-base text-white/85 leading-relaxed max-w-lg mt-6 font-light"
+                transition={{ duration: 0.65, delay: 0.35 }}
+                className="text-[13px] sm:text-base text-white/85 leading-relaxed max-w-md sm:max-w-lg mt-3.5 sm:mt-6 font-light line-clamp-3 sm:line-clamp-none"
               >
                 {activeSlide.description}
               </motion.p>
 
               <motion.div
                 key={`btn-${activeSlide.id}`}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.56 }}
-                className="flex flex-wrap gap-3 mt-8"
+                transition={{ duration: 0.6, delay: 0.48 }}
+                className="flex flex-wrap gap-2.5 sm:gap-3 mt-5 sm:mt-8"
               >
                 <Link
                   to={activeSlide.btn_link || '/shop'}
-                  className="inline-flex items-center justify-center gap-2 bg-white text-[#182414] font-semibold uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 hover:bg-[#E7F0E0] transition"
+                  className="inline-flex items-center justify-center gap-2 bg-white text-[#182414] font-semibold uppercase tracking-[0.16em] text-[10.5px] sm:text-[11px] px-5 sm:px-7 py-3 sm:py-3.5 hover:bg-[#E7F0E0] transition"
                 >
                   {activeSlide.btn_text || 'Explore Collection'} <ArrowRight size={14} />
                 </Link>
                 <button
                   onClick={() => openInquiry('')}
-                  className="inline-flex items-center justify-center gap-2 border border-white/60 text-white font-medium uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 hover:bg-white/15 backdrop-blur-sm transition"
+                  className="inline-flex items-center justify-center gap-2 border border-white/60 text-white font-medium uppercase tracking-[0.16em] text-[10.5px] sm:text-[11px] px-5 sm:px-7 py-3 sm:py-3.5 hover:bg-white/15 backdrop-blur-sm transition"
                 >
                   {activeSlide.secondary_text || 'Export Quote'}
                 </button>
@@ -166,8 +173,8 @@ export default function HomePage() {
 
         {/* Slide Controls */}
         {slides.length > 1 && (
-          <div className="absolute bottom-7 inset-x-0 z-20 max-w-[1440px] mx-auto px-4 sm:px-8 flex items-end justify-between">
-            <div className="flex items-center gap-3">
+          <div className="absolute bottom-5 sm:bottom-7 inset-x-0 z-20 max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               {slides.map((s, i) => (
                 <button
                   key={s.id}
@@ -175,7 +182,7 @@ export default function HomePage() {
                   className="group relative h-6 flex items-center"
                   aria-label={`Go to slide ${i + 1}`}
                 >
-                  <span className={`block h-[2px] transition-all duration-500 ${i === cur ? 'w-14 bg-white/35' : 'w-6 bg-white/30 group-hover:bg-white/60'}`}>
+                  <span className={`block h-[2px] transition-all duration-500 ${i === cur ? 'w-10 sm:w-14 bg-white/35' : 'w-5 sm:w-6 bg-white/30 group-hover:bg-white/60'}`}>
                     {i === cur && (
                       <motion.span
                         key={`prog-${cur}`}
@@ -188,25 +195,25 @@ export default function HomePage() {
                   </span>
                 </button>
               ))}
-              <span className="font-mono text-[11px] text-white/85 ml-2">
+              <span className="font-mono text-[10.5px] sm:text-[11px] text-white/85 ml-1">
                 0{cur + 1} / 0{slides.length}
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setCur((cur - 1 + slides.length) % slides.length)}
-                className="h-10 w-10 border border-white/35 bg-black/25 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
+                className="h-9 w-9 sm:h-10 sm:w-10 border border-white/35 bg-black/30 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
                 aria-label="Previous slide"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={17} />
               </button>
               <button
                 onClick={() => setCur((cur + 1) % slides.length)}
-                className="h-10 w-10 border border-white/35 bg-black/25 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
+                className="h-9 w-9 sm:h-10 sm:w-10 border border-white/35 bg-black/30 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
                 aria-label="Next slide"
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={17} />
               </button>
             </div>
           </div>
@@ -214,8 +221,8 @@ export default function HomePage() {
       </section>
 
       {/* ═══ 2. TRUST / CAPABILITIES RIBBON ═══ */}
-      <section className="border-y border-olive-500/20 bg-obsidian-900/60 backdrop-blur-sm">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-olive-500/15">
+      <section className="border-y border-[#E5E7DF] bg-white">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEEE7]">
           {[
             [Globe2, '40+ Countries Exported', 'DHL / FedEx air cargo from Surat'],
             [ShieldCheck, '100% Authentic Labels', 'Sealed designer catalogs only'],
@@ -269,17 +276,17 @@ export default function HomePage() {
           </Link>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-4 min-h-[580px]">
+        <div className="grid grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-3 sm:gap-4 md:min-h-[580px]">
           {catGrid.map((cat, idx) => {
             const isMain = idx === 0
             return (
               <motion.div
                 key={cat.id}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.65, delay: idx * 0.08 }}
-                className={isMain ? 'md:col-span-2 md:row-span-2 min-h-[380px]' : 'min-h-[260px]'}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.55, delay: idx * 0.06 }}
+                className={isMain ? 'col-span-2 md:row-span-2 h-[290px] sm:h-[360px] md:h-auto' : 'h-[210px] sm:h-[260px] md:h-auto'}
               >
                 <Link
                   to={`/shop?category=${cat.slug}`}
@@ -435,7 +442,7 @@ export default function HomePage() {
               Preferred by <em className="italic text-olive-300">Boutiques Worldwide</em>
             </h2>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             {REVIEWS.map((r, i) => (
               <Reveal key={r.name} delay={i * 0.1}>
                 <SpotlightCard className="glass-card rounded-2xl p-7 h-full flex flex-col">

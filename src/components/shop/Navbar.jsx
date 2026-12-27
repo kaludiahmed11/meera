@@ -50,10 +50,10 @@ export default function Navbar() {
   return (
     <>
       {/* Animated Announcement Marquee */}
-      <div className="relative z-40 bg-olive-950 overflow-hidden py-2">
+      <div className="relative z-40 bg-olive-950 overflow-hidden py-1.5 sm:py-2">
         <div className="flex w-max animate-marquee-slow hover:[animation-play-state:paused]">
           {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center gap-10 pr-10 text-[10px] font-medium uppercase tracking-[0.26em] text-[#E4ECE0]">
+            <div key={dup} className="flex items-center gap-8 sm:gap-10 pr-8 sm:pr-10 text-[9px] sm:text-[10px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#E4ECE0]">
               <span>{settings.announcement}</span>
               <span className="text-[#8FB07C]">◆</span>
               <span>Adan Libas · Charizma · Ramsha · Tawakkal · Nureh · Al-Zohaib</span>
@@ -162,7 +162,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setSearchOpen(true)}
-              className="p-2.5 rounded-full text-bone-200 hover:text-olive-300 hover:bg-olive-500/10 transition"
+              className="p-2 sm:p-2.5 rounded-full text-bone-200 hover:text-olive-300 hover:bg-olive-100 transition"
               aria-label="Search products"
             >
               <Search size={18} />
