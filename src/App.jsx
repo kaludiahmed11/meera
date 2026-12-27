@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { StoreProvider } from './context/StoreContext'
 import { Preloader, AmbientGlow } from './components/MotionPrimitives'
 import CartDrawer from './components/shop/CartDrawer'
-import QuickViewModal from './components/shop/QuickViewModal'
 import InquiryModal from './components/shop/InquiryModal'
 
 // Storefront
@@ -92,7 +91,6 @@ function AppShell() {
       {!isAdmin && (
         <>
           <CartDrawer />
-          <QuickViewModal />
           <InquiryModal />
         </>
       )}

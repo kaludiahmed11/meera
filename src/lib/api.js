@@ -16,8 +16,12 @@ let backendMode = 'detecting' // 'cloudflare' | 'local'
 let detectPromise = null
 
 export const getBackendMode = () => backendMode
-export const getToken = () => localStorage.getItem(TOKEN_KEY) || ''
-export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY))
+export const getToken = () => {
+  try { return localStorage.getItem(TOKEN_KEY) || '' } catch { return '' }
+}
+export const setToken = (t) => {
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) } catch { /* ignore */ }
+}
 
 function loadLocalDB() {
   try {
@@ -37,13 +41,13 @@ function loadLocalDB() {
     logs: INITIAL_LOGS,
     reels: INITIAL_REELS,
   }
-  localStorage.setItem(DB_KEY, JSON.stringify(fresh))
+  try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)) } catch { /* ignore */ }
   return fresh
 }
 
 function saveLocalDB(db) {
-  localStorage.setItem(DB_KEY, JSON.stringify(db))
-  window.dispatchEvent(new Event('meera-db-updated'))
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)) } catch { /* ignore */ }
+  try { window.dispatchEvent(new Event('meera-db-updated')) } catch { /* ignore */ }
 }
 
 function pushLocalLog(db, actor, action, entity, entity_id, details) {

@@ -8,7 +8,7 @@ export default function WholesalePage() {
   const { openInquiry, waLink } = useStore()
 
   return (
-    <div className="min-h-screen bg-obsidian-950 text-bone-100">
+    <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
       <Navbar />
       <main className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 sm:py-20 space-y-16 sm:space-y-24">
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">

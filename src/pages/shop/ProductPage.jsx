@@ -11,31 +11,66 @@ export default function ProductPage() {
   const { id } = useParams()
   const { formatPrice, buyerMode, setBuyerMode, getActivePrice, addToCart, wishlist, toggleWishlist, openInquiry, waLink } = useStore()
   const [product, setProduct] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [related, setRelated] = useState([])
   const [imgIdx, setImgIdx] = useState(0)
   const [size, setSize] = useState('Unstitched')
   const [color, setColor] = useState('')
   const [qty, setQty] = useState(1)
 
+  // Fetch product only when route :id changes (keeps user size/color/image selections on mode toggle)
   useEffect(() => {
+    let active = true
+    setLoading(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
-    fetchProductById(id).then((p) => {
-      setProduct(p)
-      if (p) {
-        setSize(p.sizes?.[0] || 'Unstitched')
-        setColor(p.colors?.[0] || '')
-        setQty(buyerMode === 'wholesale' ? p.moq || 4 : 1)
-        fetchProducts({ category: p.category }).then(list => setRelated(list.filter(x => x.id !== p.id).slice(0, 4)))
-      }
-    })
-  }, [id, buyerMode])
+    fetchProductById(id)
+      .then((p) => {
+        if (!active) return
+        setProduct(p)
+        setImgIdx(0)
+        if (p) {
+          setSize(p.sizes?.[0] || 'Unstitched')
+          setColor(p.colors?.[0] || '')
+          const maxStock = Number(p.stock || 0)
+          const minQty = buyerMode === 'wholesale' ? Math.min(Number(p.moq || 1), maxStock || 1) : 1
+          setQty(Math.max(1, minQty))
+          fetchProducts({ category: p.category }).then((list) => {
+            if (active) setRelated(list.filter((x) => x.id !== p.id).slice(0, 4))
+          })
+        }
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [id])
 
-  if (!product) {
+  // Adjust quantity cleanly when Retail <-> Wholesale mode changes without resetting size/color
+  useEffect(() => {
+    if (!product) return
+    const maxStock = Number(product.stock || 0)
+    const minQty = buyerMode === 'wholesale' ? Math.min(Number(product.moq || 1), maxStock || 1) : 1
+    setQty((prev) => Math.max(minQty, Math.min(maxStock || 1, prev)))
+  }, [buyerMode, product])
+
+  if (loading) {
     return (
-      <div className="min-h-screen bg-obsidian-950 text-bone-100">
+      <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
         <Navbar />
         <div className="max-w-4xl mx-auto px-4 py-32 text-center font-serif text-3xl text-olive-300 animate-pulse">
           Loading couture piece…
+        </div>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
+        <Navbar />
+        <div className="max-w-xl mx-auto px-4 py-28 text-center space-y-5">
+          <h1 className="font-serif text-4xl font-light">Piece not found</h1>
+          <p className="text-sm text-bone-400">This design may have sold out or moved. Browse our latest catalogue below.</p>
+          <Link to="/shop" className="btn-olive rounded-lg">Browse Catalogue</Link>
         </div>
         <Footer />
       </div>
@@ -46,7 +81,7 @@ export default function ProductPage() {
   const unitPrice = getActivePrice(product)
 
   return (
-    <div className="min-h-screen bg-obsidian-950 text-bone-100">
+    <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
       <Navbar />
       <main className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10">
         <Link to="/shop" className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-bone-400 hover:text-olive-300 mb-8 transition">
@@ -159,10 +194,28 @@ export default function ProductPage() {
 
             {/* Qty + Actions */}
             <div className="mt-7 flex flex-wrap gap-3">
-              <div className="inline-flex items-center border border-olive-500/30 rounded-lg bg-obsidian-900">
-                <button onClick={() => setQty(Math.max(buyerMode === 'wholesale' ? product.moq || 1 : 1, qty - 1))} className="px-3.5 py-3 text-bone-300 hover:text-olive-300"><Minus size={14} /></button>
+              <div className="inline-flex items-center border border-[#D4D6CC] rounded-lg bg-white">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const maxStock = Number(product.stock || 0)
+                    const minQty = buyerMode === 'wholesale' ? Math.min(Number(product.moq || 1), maxStock || 1) : 1
+                    setQty(Math.max(minQty, qty - 1))
+                  }}
+                  className="px-3.5 py-3 text-bone-200 hover:text-olive-400"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={14} />
+                </button>
                 <span className="px-4 font-mono text-sm font-semibold">{qty}</span>
-                <button onClick={() => setQty(Math.min(product.stock || 999, qty + 1))} className="px-3.5 py-3 text-bone-300 hover:text-olive-300"><Plus size={14} /></button>
+                <button
+                  type="button"
+                  onClick={() => setQty(Math.min(Math.max(1, Number(product.stock || 1)), qty + 1))}
+                  className="px-3.5 py-3 text-bone-200 hover:text-olive-400"
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={14} />
+                </button>
               </div>
               <button
                 disabled={product.stock <= 0}

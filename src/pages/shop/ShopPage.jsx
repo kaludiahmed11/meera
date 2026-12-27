@@ -61,7 +61,7 @@ export default function ShopPage() {
   }, [products, category, brand, search, sort, stitch, onlyWish, wishlist])
 
   return (
-    <div className="min-h-screen bg-obsidian-950 text-bone-100">
+    <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
       <Navbar />
       <main className="max-w-[1440px] mx-auto px-4 sm:px-8 py-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-olive-500/20">

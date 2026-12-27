@@ -75,6 +75,7 @@ export default function ProductCard({ product, index = 0 }) {
                   src={slides[imgIdx]}
                   alt={product.name}
                   loading="lazy"
+                  decoding="async"
                   initial={{ opacity: 0.35, scale: 1.03 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0.35 }}
@@ -108,14 +109,14 @@ export default function ProductCard({ product, index = 0 }) {
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-2.5 right-2.5 z-10 h-8 w-8 sm:h-9 sm:w-9 rounded-full backdrop-blur-md flex items-center justify-center border transition-all duration-300 shadow-sm ${
+              className={`absolute top-2.5 right-2.5 z-10 h-10 w-10 rounded-full backdrop-blur-md flex items-center justify-center border transition-all duration-300 shadow-sm ${
                 wished
                   ? 'bg-olive-400 border-olive-400 text-white'
                   : 'bg-white/90 border-[#DFE2D8] text-bone-100 hover:border-olive-400 hover:text-olive-400'
               }`}
               aria-label="Toggle wishlist"
             >
-              <Heart size={14} fill={wished ? 'currentColor' : 'none'} />
+              <Heart size={15} fill={wished ? 'currentColor' : 'none'} />
             </button>
 
             {/* Slider Pagination Dots */}
