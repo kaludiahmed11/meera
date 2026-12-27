@@ -279,6 +279,22 @@ export async function addCategory(cat) {
   return item
 }
 
+export async function updateCategory(id, cat) {
+  const mode = await ensureMode()
+  if (mode === 'cloudflare') {
+    return (await cfFetch(`/categories/${id}`, { method: 'PUT', body: JSON.stringify(cat) })).data
+  }
+  const db = loadLocalDB()
+  const idx = db.categories.findIndex(c => c.id === id)
+  if (idx >= 0) {
+    db.categories[idx] = { ...db.categories[idx], ...cat }
+    pushLocalLog(db, 'Admin', 'updated', 'category', db.categories[idx].slug || id, `Updated category "${db.categories[idx].name}"`)
+    saveLocalDB(db)
+    return db.categories[idx]
+  }
+  return null
+}
+
 export async function removeCategory(id) {
   const mode = await ensureMode()
   if (mode === 'cloudflare') return cfFetch(`/categories/${id}`, { method: 'DELETE' })

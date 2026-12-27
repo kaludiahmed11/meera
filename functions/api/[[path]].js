@@ -524,6 +524,19 @@ export async function onRequest(context) {
       await logActivity(db, admin.name, 'created', 'category', slug, `Added category "${name}"`)
       return json({ data: { id, name, slug, ...b } }, 201)
     }
+    if (path.startsWith('/categories/') && (method === 'PUT' || method === 'PATCH')) {
+      const id = path.split('/')[2]
+      const existing = await db.prepare('SELECT * FROM categories WHERE id=?').bind(id).first()
+      if (!existing) return json({ error: 'Category not found' }, 404)
+      const b = await request.json()
+      const name = String(b.name ?? existing.name).trim()
+      const slug = (String(b.slug || name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) || existing.slug
+      await db.prepare('UPDATE categories SET name=?, slug=?, description=?, image_url=?, featured=?, sort_order=? WHERE id=?')
+        .bind(name, slug, b.description ?? existing.description, b.image_url ?? existing.image_url, b.featured ?? existing.featured ? 1 : 0, Number(b.sort_order ?? existing.sort_order ?? 0), id).run()
+      await logActivity(db, admin.name, 'updated', 'category', slug, `Updated category "${name}"`)
+      const updated = await db.prepare('SELECT * FROM categories WHERE id=?').bind(id).first()
+      return json({ data: updated })
+    }
     if (path.startsWith('/categories/') && method === 'DELETE') {
       await db.prepare('DELETE FROM categories WHERE id=?').bind(path.split('/')[2]).run()
       return json({ ok: true })
