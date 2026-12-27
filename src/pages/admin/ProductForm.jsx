@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Save, Upload, X, Sparkles } from 'lucide-react'
+import { ArrowLeft, Save, Upload, X, Sparkles, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { fetchProductById, fetchCategories, fetchBrands, saveProduct, uploadMedia } from '../../lib/api'
 
@@ -160,24 +160,97 @@ export default function ProductForm() {
         {/* Right Side: Media + Variants + Flags */}
         <div className="space-y-6">
           <div className="glass-card rounded-2xl p-6 space-y-4">
-            <h3 className="font-medium text-bone-100">Media (Cloudflare R2)</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-medium text-bone-100">Product Images</h3>
+              <span className="text-[10px] font-mono text-olive-300">#1 = Cover Photo</span>
+            </div>
+            <p className="text-[11px] text-bone-400">
+              Drag photos to reorder, or use arrows / ★ to set the cover image.
+            </p>
             <div className="grid grid-cols-2 gap-2.5">
-              {(form.images || []).map((src, i) => (
-                <div key={i} className="relative aspect-[3/4] rounded-lg overflow-hidden border border-olive-500/20 group">
-                  <img src={src} alt="" className="w-full h-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setForm(f => ({ ...f, images: f.images.filter((_, k) => k !== i) }))}
-                    className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-obsidian-950/90 text-red-400 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+              {(form.images || []).map((src, i) => {
+                const total = form.images.length
+                const moveImage = (from, to) => {
+                  if (to < 0 || to >= total || from === to) return
+                  setForm((f) => {
+                    const next = [...(f.images || [])]
+                    const [item] = next.splice(from, 1)
+                    next.splice(to, 0, item)
+                    return { ...f, images: next }
+                  })
+                }
+                return (
+                  <div
+                    key={`${i}-${src.slice(-24)}`}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData('text/plain', String(i))}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      const from = Number(e.dataTransfer.getData('text/plain'))
+                      if (!Number.isNaN(from)) moveImage(from, i)
+                    }}
+                    className={`relative aspect-[3/4] rounded-lg overflow-hidden border bg-obsidian-900 cursor-grab active:cursor-grabbing ${
+                      i === 0 ? 'border-olive-400 ring-1 ring-olive-400/40' : 'border-olive-500/20'
+                    }`}
                   >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
+                    <img src={src} alt={`Design ${i + 1}`} className="w-full h-full object-cover object-top pointer-events-none" />
+                    <span
+                      className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold shadow-sm ${
+                        i === 0 ? 'bg-olive-400 text-white' : 'bg-white/95 text-bone-100'
+                      }`}
+                    >
+                      {i === 0 ? '#1 COVER' : `#${i + 1}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setForm(f => ({ ...f, images: f.images.filter((_, k) => k !== i) }))}
+                      aria-label="Remove image"
+                      className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/95 text-red-600 border border-red-200 flex items-center justify-center shadow-sm hover:bg-red-50"
+                    >
+                      <X size={12} />
+                    </button>
+                    {total > 1 && (
+                      <div className="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1 bg-black/65 backdrop-blur-sm rounded-md p-1">
+                        <button
+                          type="button"
+                          disabled={i === 0}
+                          onClick={() => moveImage(i, i - 1)}
+                          aria-label="Move left"
+                          className="h-6 w-6 rounded bg-white/90 text-bone-100 flex items-center justify-center disabled:opacity-35"
+                        >
+                          <ChevronLeft size={13} />
+                        </button>
+                        {i !== 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => moveImage(i, 0)}
+                            title="Set as cover (#1)"
+                            className="h-6 px-1.5 rounded bg-olive-400 text-white text-[9px] font-mono font-semibold inline-flex items-center gap-0.5"
+                          >
+                            <Star size={10} /> Cover
+                          </button>
+                        ) : (
+                          <span className="text-[9px] font-mono text-[#CFE0C2] font-semibold">Main</span>
+                        )}
+                        <button
+                          type="button"
+                          disabled={i === total - 1}
+                          onClick={() => moveImage(i, i + 1)}
+                          aria-label="Move right"
+                          className="h-6 w-6 rounded bg-white/90 text-bone-100 flex items-center justify-center disabled:opacity-35"
+                        >
+                          <ChevronRight size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
             <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-olive-500/40 rounded-xl p-5 cursor-pointer hover:bg-olive-400/5 transition">
               <Upload size={18} className="text-olive-300" />
-              <span className="text-xs text-bone-300">{uploading ? 'Uploading…' : 'Upload to R2 Bucket'}</span>
+              <span className="text-xs text-bone-300">{uploading ? 'Optimizing…' : 'Upload Product Image'}</span>
               <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
             </label>
           </div>
