@@ -67,157 +67,244 @@ export default function HomePage() {
     <div className="min-h-screen bg-obsidian-950 text-bone-100 relative overflow-x-clip">
       <Navbar />
 
-      {/* ═══ 1. CINEMATIC PARALLAX HERO (Mobile-First, Zero Clipping) ═══ */}
-      <section ref={heroRef} className="relative min-h-[500px] sm:min-h-[600px] h-[72svh] sm:h-[85vh] max-h-[860px] overflow-hidden bg-[#182414]">
-        <AnimatePresence mode="wait">
+      {/* ═══ 1. EDITORIAL HERO (Separate Clean Photo + Copy on Mobile, Full-Bleed on Desktop) ═══ */}
+      <section ref={heroRef} className="relative bg-[#182414] overflow-hidden">
+        {/* ── MOBILE HERO (< md): Zero cropping, model & copy completely separated ── */}
+        <div className="md:hidden">
           {activeSlide && (
-            <motion.div
-              key={activeSlide.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
-            >
+            <>
+              <div className="relative w-full aspect-[4/3] bg-[#0F160C] overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={`m-${activeSlide.id}`}
+                    src={activeSlide.image_url || '/images/hero-1.jpg'}
+                    alt={activeSlide.title}
+                    initial={{ opacity: 0.25 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.25 }}
+                    transition={{ duration: 0.55 }}
+                    className="w-full h-full object-cover object-right-top"
+                  />
+                </AnimatePresence>
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#182414] to-transparent pointer-events-none" />
+                {slides.length > 1 && (
+                  <div className="absolute bottom-3 inset-x-4 z-10 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      {slides.map((s, i) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setCur(i)}
+                          aria-label={`Go to slide ${i + 1}`}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            i === cur ? 'w-7 bg-white' : 'w-2 bg-white/45'
+                          }`}
+                        />
+                      ))}
+                      <span className="font-mono text-[10px] text-white/90 ml-1">
+                        0{cur + 1}/0{slides.length}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setCur((cur - 1 + slides.length) % slides.length)}
+                        className="h-8 w-8 rounded-full border border-white/35 bg-black/40 backdrop-blur-sm text-white flex items-center justify-center"
+                        aria-label="Previous slide"
+                      >
+                        <ChevronLeft size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCur((cur + 1) % slides.length)}
+                        className="h-8 w-8 rounded-full border border-white/35 bg-black/40 backdrop-blur-sm text-white flex items-center justify-center"
+                        aria-label="Next slide"
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="px-5 pt-4 pb-8">
+                <div className="inline-flex items-center gap-2.5 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#CFE0C2] mb-2.5">
+                  <span className="h-[1px] w-6 bg-[#CFE0C2]" />
+                  <span>{activeSlide.eyebrow}</span>
+                </div>
+                <h1 className="font-serif text-[34px] leading-[1.06] font-light text-white">
+                  <FormattedTitle text={activeSlide.title} />
+                </h1>
+                <p className="text-[13px] text-white/80 leading-relaxed mt-2.5 font-light">
+                  {activeSlide.description}
+                </p>
+                <div className="grid grid-cols-2 gap-2.5 mt-5">
+                  <Link
+                    to={activeSlide.btn_link || '/shop'}
+                    className="inline-flex items-center justify-center gap-1.5 bg-white text-[#182414] font-semibold uppercase tracking-[0.14em] text-[10px] py-3.5 px-3 text-center"
+                  >
+                    {activeSlide.btn_text || 'Explore'} <ArrowRight size={13} />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => openInquiry('')}
+                    className="inline-flex items-center justify-center border border-white/55 text-white font-medium uppercase tracking-[0.14em] text-[10px] py-3.5 px-3 text-center"
+                  >
+                    {activeSlide.secondary_text || 'Export Quote'}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* ── DESKTOP HERO (md+): Full-bleed editorial parallax banner ── */}
+        <div className="hidden md:block relative h-[82vh] min-h-[580px] max-h-[840px]">
+          <AnimatePresence mode="wait">
+            {activeSlide && (
               <motion.div
-                style={{ y: heroImgY }}
-                initial={{ scale: 1.07 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 6.5, ease: 'easeOut' }}
+                key={activeSlide.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute inset-0"
               >
-                <img
-                  src={activeSlide.image_url || '/images/hero-1.jpg'}
-                  alt={activeSlide.title}
-                  className="w-full h-full object-cover object-[76%_top] sm:object-top"
+                <motion.div
+                  style={{ y: heroImgY }}
+                  initial={{ scale: 1.07 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 6.5, ease: 'easeOut' }}
+                  className="absolute inset-0"
+                >
+                  <img
+                    src={activeSlide.image_url || '/images/hero-1.jpg'}
+                    alt={activeSlide.title}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </motion.div>
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(100deg, rgba(16,24,14,0.88) 0%, rgba(18,28,16,${activeSlide.overlay_opacity || 0.52}) 45%, rgba(16,24,14,0.12) 100%)`,
+                  }}
                 />
               </motion.div>
-              {/* Strong mobile readability gradient + editorial desktop gradient */}
-              <div
-                className="absolute inset-0 sm:hidden"
-                style={{
-                  background: 'linear-gradient(to top, rgba(16,24,14,0.92) 0%, rgba(16,24,14,0.58) 52%, rgba(16,24,14,0.28) 100%)',
-                }}
-              />
-              <div
-                className="absolute inset-0 hidden sm:block"
-                style={{
-                  background: `linear-gradient(100deg, rgba(16,24,14,0.88) 0%, rgba(18,28,16,${activeSlide.overlay_opacity || 0.52}) 45%, rgba(16,24,14,0.12) 100%)`,
-                }}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+          </AnimatePresence>
 
-        {/* Hero Copy */}
-        <motion.div
-          style={{ y: heroTextY, opacity: heroOpacity }}
-          className="relative z-10 h-full max-w-[1440px] mx-auto px-4 sm:px-8 flex flex-col justify-end pb-20 sm:pb-0 sm:justify-center"
-        >
-          {activeSlide && (
-            <div className="max-w-xl sm:max-w-2xl">
-              <motion.div
-                key={`ey-${activeSlide.id}`}
-                initial={{ opacity: 0, x: -14 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.55, delay: 0.12 }}
-                className="inline-flex items-center gap-2.5 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.26em] sm:tracking-[0.34em] text-[#CFE0C2] mb-3 sm:mb-5"
-              >
-                <span className="h-[1px] w-7 sm:w-10 bg-[#CFE0C2]" />
-                <span className="truncate">{activeSlide.eyebrow}</span>
-              </motion.div>
-
-              <motion.h1
-                key={`ttl-${activeSlide.id}`}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="font-serif text-[38px] leading-[1.03] sm:text-6xl lg:text-[80px] sm:leading-[0.98] font-light tracking-[-0.02em] text-white"
-              >
-                <FormattedTitle text={activeSlide.title} />
-              </motion.h1>
-
-              <motion.p
-                key={`desc-${activeSlide.id}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.35 }}
-                className="text-[13px] sm:text-base text-white/85 leading-relaxed max-w-md sm:max-w-lg mt-3.5 sm:mt-6 font-light line-clamp-3 sm:line-clamp-none"
-              >
-                {activeSlide.description}
-              </motion.p>
-
-              <motion.div
-                key={`btn-${activeSlide.id}`}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.48 }}
-                className="flex flex-wrap gap-2.5 sm:gap-3 mt-5 sm:mt-8"
-              >
-                <Link
-                  to={activeSlide.btn_link || '/shop'}
-                  className="inline-flex items-center justify-center gap-2 bg-white text-[#182414] font-semibold uppercase tracking-[0.16em] text-[10.5px] sm:text-[11px] px-5 sm:px-7 py-3 sm:py-3.5 hover:bg-[#E7F0E0] transition"
+          <motion.div
+            style={{ y: heroTextY, opacity: heroOpacity }}
+            className="relative z-10 h-full max-w-[1440px] mx-auto px-8 flex flex-col justify-center"
+          >
+            {activeSlide && (
+              <div className="max-w-2xl">
+                <motion.div
+                  key={`ey-${activeSlide.id}`}
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.55, delay: 0.12 }}
+                  className="inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#CFE0C2] mb-5"
                 >
-                  {activeSlide.btn_text || 'Explore Collection'} <ArrowRight size={14} />
-                </Link>
+                  <span className="h-[1px] w-10 bg-[#CFE0C2]" />
+                  <span>{activeSlide.eyebrow}</span>
+                </motion.div>
+
+                <motion.h1
+                  key={`ttl-${activeSlide.id}`}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-serif text-6xl lg:text-[80px] leading-[0.98] font-light tracking-[-0.02em] text-white"
+                >
+                  <FormattedTitle text={activeSlide.title} />
+                </motion.h1>
+
+                <motion.p
+                  key={`desc-${activeSlide.id}`}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.35 }}
+                  className="text-base text-white/85 leading-relaxed max-w-lg mt-6 font-light"
+                >
+                  {activeSlide.description}
+                </motion.p>
+
+                <motion.div
+                  key={`btn-${activeSlide.id}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.48 }}
+                  className="flex flex-wrap gap-3 mt-8"
+                >
+                  <Link
+                    to={activeSlide.btn_link || '/shop'}
+                    className="inline-flex items-center justify-center gap-2 bg-white text-[#182414] font-semibold uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 hover:bg-[#E7F0E0] transition"
+                  >
+                    {activeSlide.btn_text || 'Explore Collection'} <ArrowRight size={14} />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => openInquiry('')}
+                    className="inline-flex items-center justify-center gap-2 border border-white/60 text-white font-medium uppercase tracking-[0.18em] text-[11px] px-7 py-3.5 hover:bg-white/15 backdrop-blur-sm transition"
+                  >
+                    {activeSlide.secondary_text || 'Export Quote'}
+                  </button>
+                </motion.div>
+              </div>
+            )}
+          </motion.div>
+
+          {slides.length > 1 && (
+            <div className="absolute bottom-7 inset-x-0 z-20 max-w-[1440px] mx-auto px-8 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {slides.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setCur(i)}
+                    className="group relative h-6 flex items-center"
+                    aria-label={`Go to slide ${i + 1}`}
+                  >
+                    <span className={`block h-[2px] transition-all duration-500 ${i === cur ? 'w-14 bg-white/35' : 'w-6 bg-white/30 group-hover:bg-white/60'}`}>
+                      {i === cur && (
+                        <motion.span
+                          key={`prog-${cur}`}
+                          initial={{ width: '0%' }}
+                          animate={{ width: '100%' }}
+                          transition={{ duration: 6.5, ease: 'linear' }}
+                          className="block h-full bg-white"
+                        />
+                      )}
+                    </span>
+                  </button>
+                ))}
+                <span className="font-mono text-[11px] text-white/85 ml-2">
+                  0{cur + 1} / 0{slides.length}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => openInquiry('')}
-                  className="inline-flex items-center justify-center gap-2 border border-white/60 text-white font-medium uppercase tracking-[0.16em] text-[10.5px] sm:text-[11px] px-5 sm:px-7 py-3 sm:py-3.5 hover:bg-white/15 backdrop-blur-sm transition"
+                  type="button"
+                  onClick={() => setCur((cur - 1 + slides.length) % slides.length)}
+                  className="h-10 w-10 border border-white/35 bg-black/30 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
+                  aria-label="Previous slide"
                 >
-                  {activeSlide.secondary_text || 'Export Quote'}
+                  <ChevronLeft size={18} />
                 </button>
-              </motion.div>
+                <button
+                  type="button"
+                  onClick={() => setCur((cur + 1) % slides.length)}
+                  className="h-10 w-10 border border-white/35 bg-black/30 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
+                  aria-label="Next slide"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
             </div>
           )}
-        </motion.div>
-
-        {/* Slide Controls */}
-        {slides.length > 1 && (
-          <div className="absolute bottom-5 sm:bottom-7 inset-x-0 z-20 max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              {slides.map((s, i) => (
-                <button
-                  key={s.id}
-                  onClick={() => setCur(i)}
-                  className="group relative h-6 flex items-center"
-                  aria-label={`Go to slide ${i + 1}`}
-                >
-                  <span className={`block h-[2px] transition-all duration-500 ${i === cur ? 'w-10 sm:w-14 bg-white/35' : 'w-5 sm:w-6 bg-white/30 group-hover:bg-white/60'}`}>
-                    {i === cur && (
-                      <motion.span
-                        key={`prog-${cur}`}
-                        initial={{ width: '0%' }}
-                        animate={{ width: '100%' }}
-                        transition={{ duration: 6.5, ease: 'linear' }}
-                        className="block h-full bg-white"
-                      />
-                    )}
-                  </span>
-                </button>
-              ))}
-              <span className="font-mono text-[10.5px] sm:text-[11px] text-white/85 ml-1">
-                0{cur + 1} / 0{slides.length}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => setCur((cur - 1 + slides.length) % slides.length)}
-                className="h-9 w-9 sm:h-10 sm:w-10 border border-white/35 bg-black/30 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
-                aria-label="Previous slide"
-              >
-                <ChevronLeft size={17} />
-              </button>
-              <button
-                onClick={() => setCur((cur + 1) % slides.length)}
-                className="h-9 w-9 sm:h-10 sm:w-10 border border-white/35 bg-black/30 backdrop-blur-md text-white hover:bg-white hover:text-[#182414] flex items-center justify-center transition"
-                aria-label="Next slide"
-              >
-                <ChevronRight size={17} />
-              </button>
-            </div>
-          </div>
-        )}
+        </div>
       </section>
 
       {/* ═══ 2. TRUST / CAPABILITIES RIBBON ═══ */}
