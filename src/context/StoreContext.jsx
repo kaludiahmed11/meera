@@ -207,7 +207,7 @@ export function StoreProvider({ children }) {
   const cartSubtotal = useMemo(() => cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0), [cart])
 
   const waLink = (msg) => {
-    const num = (settings?.whatsapp || '919825100910').replace(/\D/g, '')
+    const num = (settings?.whatsapp || '918141613360').replace(/\D/g, '')
     return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`
   }
 
