@@ -515,10 +515,14 @@ export async function onRequest(context) {
     // Categories & Brands Admin
     if (path === '/categories' && method === 'POST') {
       const b = await request.json()
+      const name = String(b.name || '').trim()
+      if (!name) return json({ error: 'Category name is required' }, 400)
+      const slug = (String(b.slug || name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) || uid('cat')
       const id = uid('cat')
       await db.prepare('INSERT INTO categories (id, name, slug, description, image_url, featured, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, b.name, b.slug, b.description || '', b.image_url || '', b.featured ? 1 : 0, Number(b.sort_order || 0)).run()
-      return json({ data: { id, ...b } }, 201)
+        .bind(id, name, slug, b.description || '', b.image_url || '/images/prod-chiffon.jpg', b.featured ? 1 : 0, Number(b.sort_order || 0)).run()
+      await logActivity(db, admin.name, 'created', 'category', slug, `Added category "${name}"`)
+      return json({ data: { id, name, slug, ...b } }, 201)
     }
     if (path.startsWith('/categories/') && method === 'DELETE') {
       await db.prepare('DELETE FROM categories WHERE id=?').bind(path.split('/')[2]).run()
