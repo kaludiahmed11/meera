@@ -114,8 +114,14 @@ export default function ReelsSection() {
           className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar"
         >
           {enriched.map((reel) => {
-            const CardTag = reel.product_id ? Link : 'div'
-            const cardProps = reel.product_id ? { to: `/product/${reel.product_id}` } : {}
+            const igUrl = String(reel.instagram_url || '').trim()
+            const hasIg = /^https?:\/\/(www\.)?instagram\.com\//i.test(igUrl)
+            const CardTag = hasIg ? 'a' : (reel.product_id ? Link : 'div')
+            const cardProps = hasIg
+              ? { href: igUrl, target: '_blank', rel: 'noreferrer' }
+              : reel.product_id
+                ? { to: `/product/${reel.product_id}` }
+                : {}
             return (
               <div
                 key={reel.id}
