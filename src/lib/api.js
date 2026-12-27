@@ -66,19 +66,33 @@ export async function detectBackend() {
   if (backendMode !== 'detecting') return backendMode
   if (detectPromise) return detectPromise
   detectPromise = (async () => {
-    try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 1400)
-      const res = await fetch('/api/health', { signal: controller.signal })
-      clearTimeout(timer)
-      if (res.ok) {
-        const json = await res.json()
-        if (json?.runtime === 'cloudflare-pages-functions' && json?.d1) {
-          backendMode = 'cloudflare'
-          return 'cloudflare'
+    // Retry /api/health with generous mobile timeout so phones on 4G/5G never falsely fall back to localStorage
+    const timeoutMs = 8000
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), timeoutMs)
+        const res = await fetch('/api/health', {
+          signal: controller.signal,
+          cache: 'no-store',
+        })
+        clearTimeout(timer)
+        if (res.ok) {
+          const json = await res.json()
+          if (json?.runtime === 'cloudflare-pages-functions' && json?.d1) {
+            backendMode = 'cloudflare'
+            return 'cloudflare'
+          }
         }
+      } catch {
+        /* retry once before falling back */
       }
-    } catch { /* fallback to local */ }
+    }
+    // On a real deployed hostname (not localhost), default to cloudflare D1 rather than stale browser storage
+    if (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+      backendMode = 'cloudflare'
+      return 'cloudflare'
+    }
     backendMode = 'local'
     return 'local'
   })()
@@ -92,7 +106,7 @@ async function cfFetch(path, options = {}) {
     headers['Content-Type'] = 'application/json'
   }
   if (token) headers['Authorization'] = `Bearer ${token}`
-  const res = await fetch(`/api${path}`, { ...options, headers })
+  const res = await fetch(`/api${path}`, { cache: 'no-store', ...options, headers })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
   return data
