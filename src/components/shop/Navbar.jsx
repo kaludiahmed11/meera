@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Search, ShoppingBag, Heart, Menu, X, Globe, Sparkles, ArrowRight, Volume2, VolumeX } from 'lucide-react'
+import { Search, ShoppingBag, Heart, Menu, X, Globe, Sparkles, ArrowRight } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
 import { BrandLogo } from '../MotionPrimitives'
 import { fetchProducts } from '../../lib/api'
-import { isSoundEnabled, toggleSound, playWhoosh } from '../../lib/sound'
 
 export default function Navbar() {
   const {
@@ -14,7 +13,6 @@ export default function Navbar() {
   } = useStore()
   const [scrolled, setScrolled] = useState(false)
   const [scrollPct, setScrollPct] = useState(0)
-  const [soundOn, setSoundOn] = useState(isSoundEnabled)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -28,13 +26,8 @@ export default function Navbar() {
       const docH = document.documentElement.scrollHeight - window.innerHeight
       setScrollPct(docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0)
     }
-    const syncSound = () => setSoundOn(isSoundEnabled())
     window.addEventListener('scroll', fn, { passive: true })
-    window.addEventListener('meera-sound-changed', syncSound)
-    return () => {
-      window.removeEventListener('scroll', fn)
-      window.removeEventListener('meera-sound-changed', syncSound)
-    }
+    return () => window.removeEventListener('scroll', fn)
   }, [])
 
   useEffect(() => {
@@ -173,17 +166,7 @@ export default function Navbar() {
             </div>
 
             <button
-              type="button"
-              onClick={() => setSoundOn(toggleSound())}
-              className="p-2 sm:p-2.5 rounded-full text-bone-200 hover:text-[#9B7835] hover:bg-[#F9F4E8] transition"
-              title={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-              aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-            >
-              {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} className="text-bone-500" />}
-            </button>
-
-            <button
-              onClick={() => { playWhoosh(); setSearchOpen(true) }}
+              onClick={() => setSearchOpen(true)}
               className="p-2 sm:p-2.5 rounded-full text-bone-200 hover:text-olive-300 hover:bg-olive-100 transition"
               aria-label="Search products"
             >

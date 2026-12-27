@@ -20,17 +20,18 @@ export default function ReelsAdmin() {
   const handleAdd = async (e) => {
     e.preventDefault()
     const clean = urlInput.trim()
+    const isDirectVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(clean) || clean.startsWith('/videos/')
     const code = extractReelCode(clean)
-    if (!code) {
-      toast.error('Paste a valid Instagram Reel URL (e.g. https://www.instagram.com/reel/ABC123/)')
+    if (!isDirectVideo && !code) {
+      toast.error('Paste a direct MP4 video URL (for clean non-stop looping) or an Instagram Reel URL')
       return
     }
     setSaving(true)
     try {
       await upsertReel({
-        title: `Reel ${code}`,
-        instagram_url: `https://www.instagram.com/reel/${code}/`,
-        video_url: '',
+        title: isDirectVideo ? `Reel ${reels.length + 1}` : `Reel ${code}`,
+        instagram_url: isDirectVideo ? '' : `https://www.instagram.com/reel/${code}/`,
+        video_url: isDirectVideo ? clean : '',
         poster_url: '',
         caption: '',
         views: '',
@@ -41,7 +42,7 @@ export default function ReelsAdmin() {
         sort_order: reels.length + 1,
       })
       setUrlInput('')
-      toast.success('Instagram Reel added — now live on your website!')
+      toast.success(isDirectVideo ? 'Clean non-stop video reel added!' : 'Instagram Reel added!')
       await load()
     } catch (err) {
       toast.error(err.message || 'Could not save Reel')
@@ -53,23 +54,23 @@ export default function ReelsAdmin() {
   return (
     <div className="space-y-6 max-w-5xl">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-olive-300">Direct Embed</p>
-        <h1 className="font-serif text-4xl font-light mt-1">Instagram Reels</h1>
+        <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-olive-300">Non-Stop Video Reels</p>
+        <h1 className="font-serif text-4xl font-light mt-1">Reels Showcase</h1>
         <p className="text-xs text-bone-400 mt-1">
-          Paste an Instagram Reel URL below — it plays directly inside your website slideshow without redirecting.
+          For <strong>non-stop silent looping with NO Instagram header/footer or play/pause button</strong>, paste a direct <strong>.mp4</strong> video URL (or Instagram Reel URL).
         </p>
       </div>
 
-      {/* ONLY Reel URL Input */}
+      {/* Single Smart Reel URL Input */}
       <form onSubmit={handleAdd} className="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
         <div className="flex-1">
-          <label className="label-dark">Instagram Reel URL</label>
+          <label className="label-dark">Direct .MP4 Video URL (Recommended) or Instagram Reel URL</label>
           <input
             required
-            type="url"
+            type="text"
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="https://www.instagram.com/reel/XXXXXXXXX/"
+            placeholder="https://.../reel.mp4  or  /videos/reel-1.mp4"
             className="input-dark font-mono text-xs"
           />
         </div>

@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Instagram, Play } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, Instagram } from 'lucide-react'
 import { fetchReels } from '../../lib/api'
 import { useStore } from '../../context/StoreContext'
 import { Reveal } from '../MotionPrimitives'
+
+function getDirectVideoUrl(reel) {
+  const v = String(reel.video_url || '').trim()
+  if (v) return v
+  const ig = String(reel.instagram_url || '').trim()
+  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(ig)) return ig
+  return ''
+}
 
 function getInstagramEmbedUrl(url) {
   if (!url) return ''
@@ -14,6 +23,7 @@ function getInstagramEmbedUrl(url) {
 export default function ReelsSection() {
   const { settings } = useStore()
   const [reels, setReels] = useState([])
+  const [paused, setPaused] = useState(false)
   const trackRef = useRef(null)
   const igHandle = (settings?.instagram || 'pakistanisuits_wholesaler').replace(/^@/, '')
 
@@ -27,12 +37,28 @@ export default function ReelsSection() {
   const scrollTrack = (dir) => {
     const el = trackRef.current
     if (!el) return
-    el.scrollBy({ left: dir * Math.min(340, el.clientWidth * 0.85), behavior: 'smooth' })
+    const step = Math.min(340, el.clientWidth * 0.85)
+    if (dir > 0 && el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
+      el.scrollTo({ left: 0, behavior: 'smooth' })
+    } else {
+      el.scrollBy({ left: dir * step, behavior: 'smooth' })
+    }
   }
+
+  // Gentle non-stop auto-advance slideshow (pauses on hover/touch)
+  useEffect(() => {
+    if (paused || reels.length <= 1) return
+    const t = setInterval(() => scrollTrack(1), 4500)
+    return () => clearInterval(t)
+  }, [paused, reels.length])
 
   if (!reels.length) return null
 
-  const enriched = reels.map((r) => ({ ...r, embedUrl: getInstagramEmbedUrl(r.instagram_url) }))
+  const enriched = reels.map((r) => ({
+    ...r,
+    directVideo: getDirectVideoUrl(r),
+    embedUrl: getDirectVideoUrl(r) ? '' : getInstagramEmbedUrl(r.instagram_url),
+  }))
 
   return (
     <section className="py-14 sm:py-20 bg-[#F8F8F4] border-y border-[#E6E8E0] overflow-hidden">
@@ -43,7 +69,7 @@ export default function ReelsSection() {
               <Instagram size={13} /> @{igHandle}
             </div>
             <h2 className="font-serif text-4xl sm:text-5xl font-light text-bone-100 leading-none">
-              Watch Our <em className="italic text-olive-300">Reels</em>
+              Watch Our <em className="italic gold-shimmer-text">Reels</em>
             </h2>
           </div>
 
@@ -69,52 +95,70 @@ export default function ReelsSection() {
           )}
         </Reveal>
 
-        {/* Horizontal Swipeable Reels Slideshow (Direct Instagram Embed OR Showcase Card) */}
+        {/* Non-Stop Looping Clean Reels Slideshow (ZERO headers, footers, or play/pause buttons for direct MP4 videos) */}
         <div
           ref={trackRef}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
           className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar"
         >
-          {enriched.map((reel) => (
-            <div
-              key={reel.id}
-              style={{ contain: 'layout paint' }}
-              className="shrink-0 w-[82vw] sm:w-[320px] aspect-[9/15] max-h-[540px] snap-start rounded-2xl overflow-hidden bg-[#141714] border border-[#E4E6DE] shadow-[0_12px_36px_-18px_rgba(20,23,20,0.22)] relative"
-            >
-              {reel.embedUrl ? (
-                <iframe
-                  src={reel.embedUrl}
-                  title={reel.title || 'Meera Enterprise Reel'}
-                  className="w-full h-full border-0 bg-white"
-                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                />
-              ) : (
-                <div className="relative w-full h-full">
-                  <img
-                    src={reel.poster_url || '/images/prod-chiffon.jpg'}
-                    alt={reel.title || 'Reel showcase'}
+          {enriched.map((reel) => {
+            const CardTag = reel.product_id ? Link : 'div'
+            const cardProps = reel.product_id ? { to: `/product/${reel.product_id}` } : {}
+            return (
+              <div
+                key={reel.id}
+                style={{ contain: 'layout paint' }}
+                className="shrink-0 w-[76vw] sm:w-[295px] aspect-[9/16] max-h-[520px] snap-start rounded-2xl overflow-hidden bg-[#141714] border border-[#E4E6DE] shadow-[0_12px_36px_-18px_rgba(20,23,20,0.22)] relative"
+              >
+                {reel.directVideo ? (
+                  <CardTag {...cardProps} className="block relative w-full h-full">
+                    <video
+                      src={reel.directVideo}
+                      poster={reel.poster_url || undefined}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                    <div className="pointer-events-none absolute bottom-0 inset-x-0 p-4 text-white">
+                      {reel.title && <div className="font-serif text-lg font-medium leading-snug">{reel.title}</div>}
+                      {reel.caption && <p className="text-[11px] text-white/80 mt-0.5 line-clamp-2">{reel.caption}</p>}
+                    </div>
+                  </CardTag>
+                ) : reel.embedUrl ? (
+                  <iframe
+                    src={reel.embedUrl}
+                    title={reel.title || 'Meera Enterprise Reel'}
+                    className="w-full h-full border-0 bg-white"
+                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                    allowFullScreen
                     loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25" />
-                  <div className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/90 text-[#182414] text-[9px] font-mono font-semibold uppercase tracking-[0.14em]">
-                    {reel.tag || 'Reel'}
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="h-14 w-14 rounded-full bg-white/90 text-[#1F3119] flex items-center justify-center shadow-lg">
-                      <Play size={22} className="ml-0.5 fill-current" />
-                    </span>
-                  </div>
-                  <div className="absolute bottom-0 inset-x-0 p-4 text-white">
-                    <div className="font-serif text-xl font-medium leading-snug">{reel.title}</div>
-                    {reel.caption && <p className="text-[11px] text-white/80 mt-1 line-clamp-2">{reel.caption}</p>}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+                ) : (
+                  <CardTag {...cardProps} className="block relative w-full h-full">
+                    <img
+                      src={reel.poster_url || '/images/prod-chiffon.jpg'}
+                      alt={reel.title || 'Reel showcase'}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                    <div className="absolute bottom-0 inset-x-0 p-4 text-white">
+                      <div className="font-serif text-lg font-medium leading-snug">{reel.title}</div>
+                      {reel.caption && <p className="text-[11px] text-white/80 mt-1 line-clamp-2">{reel.caption}</p>}
+                    </div>
+                  </CardTag>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>
