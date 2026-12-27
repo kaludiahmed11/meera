@@ -20,7 +20,18 @@ const REVIEWS = [
 ]
 
 export default function HomePage() {
-  const { openInquiry, waLink, buyerMode, setBuyerMode } = useStore()
+  const { settings, openInquiry, waLink, buyerMode, setBuyerMode } = useStore()
+  const editorial = {
+    image_url: '/images/prod-saree.jpg',
+    badge_location: 'Chowk Bazar · Surat',
+    badge_title: 'Direct Textile Hub Export',
+    eyebrow: 'The Meera Enterprise Standard',
+    title: 'Heritage Ethnic Wear,',
+    highlight: 'Engineered for Global Trade.',
+    description:
+      'From single bridal ensembles to full container wholesale catalogs, Meera Enterprise connects international boutiques in the UAE, UK, USA, Canada, and across India directly with authentic Pakistani designer labels — backed by live video verification, custom stitching, and insured air dispatch.',
+    ...(settings?.rates?.editorial || {}),
+  }
   const [slides, setSlides] = useState([])
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
@@ -612,12 +623,12 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <Reveal className="lg:col-span-5 relative">
             <div className="aspect-[3/4] rounded-2xl overflow-hidden border border-[#E5E7DF] relative shadow-[0_24px_60px_-24px_rgba(20,23,20,0.22)]">
-              <img src="/images/prod-saree.jpg" alt="Meera Enterprise craftsmanship" className="w-full h-full object-cover" />
+              <img src={editorial.image_url || '/images/prod-saree.jpg'} alt={editorial.badge_title || 'Meera Enterprise craftsmanship'} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 bg-white/95 backdrop-blur-md border border-[#E5E7DF] rounded-xl p-4 flex items-center justify-between shadow-lg">
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-olive-300">Chowk Bazar · Surat</div>
-                  <div className="font-serif text-xl text-bone-100 mt-0.5">Direct Textile Hub Export</div>
+                  <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-olive-300">{editorial.badge_location}</div>
+                  <div className="font-serif text-xl text-bone-100 mt-0.5">{editorial.badge_title}</div>
                 </div>
                 <Globe2 className="text-olive-400" size={24} />
               </div>
@@ -625,13 +636,13 @@ export default function HomePage() {
           </Reveal>
 
           <Reveal delay={0.12} className="lg:col-span-7 lg:pl-8 space-y-7">
-            <div className="eyebrow">The Meera Enterprise Standard</div>
+            <div className="eyebrow">{editorial.eyebrow}</div>
             <h2 className="font-serif text-4xl sm:text-6xl font-light leading-[1.05]">
-              Heritage Ethnic Wear,<br />
-              <em className="italic text-olive-300">Engineered for Global Trade.</em>
+              {editorial.title}<br />
+              <em className="italic text-olive-300">{editorial.highlight}</em>
             </h2>
             <p className="text-bone-300/85 leading-relaxed max-w-xl">
-              From single bridal ensembles to full container wholesale catalogs, Meera Enterprise connects international boutiques in the UAE, UK, USA, Canada, and across India directly with authentic Pakistani designer labels — backed by live video verification, custom stitching, and insured air dispatch.
+              {editorial.description}
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 py-8 border-y border-olive-500/20">
