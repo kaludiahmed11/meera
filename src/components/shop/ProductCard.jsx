@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, ShoppingBag, Star, Layers } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
 import { SpotlightCard } from '../MotionPrimitives'
 
-export default function ProductCard({ product, index = 0 }) {
+export default function ProductCard({ product, index = 0, autoSlide = true }) {
   const { formatPrice, buyerMode, getActivePrice, addToCart, wishlist, toggleWishlist } = useStore()
-  const images = (product.images || []).filter(Boolean)
-  const slides = images.length ? images : ['/images/prod-chiffon.jpg']
+  const allImages = (product.images || []).filter(Boolean)
+  // Cap card preview to first 4 designs for fast mobile loading (full gallery stays on ProductPage)
+  const slides = allImages.length ? allImages.slice(0, 4) : ['/images/prod-chiffon.jpg']
   const [imgIdx, setImgIdx] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const cardRef = useRef(null)
   const touchStartX = useRef(null)
 
   const wished = wishlist.includes(product.id)
@@ -21,14 +23,26 @@ export default function ProductCard({ product, index = 0 }) {
     ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
     : 0
 
-  // Auto-advance product images smoothly (staggered per card)
+  // Only auto-slide when the card is actually visible on screen
   useEffect(() => {
-    if (paused || slides.length < 2) return
+    const el = cardRef.current
+    if (!el || !autoSlide || slides.length < 2) return
+    const io = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.25 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [autoSlide, slides.length])
+
+  // Auto-advance product images only while visible and not paused
+  useEffect(() => {
+    if (!autoSlide || !visible || paused || slides.length < 2) return
     const timer = setInterval(() => {
       setImgIdx((prev) => (prev + 1) % slides.length)
-    }, 3400 + (index % 4) * 550)
+    }, 4000 + (index % 4) * 650)
     return () => clearInterval(timer)
-  }, [paused, slides.length, index])
+  }, [autoSlide, visible, paused, slides.length, index])
 
   // Touch swipe handler for mobile sliding
   const handleTouchStart = (e) => {
@@ -49,47 +63,34 @@ export default function ProductCard({ product, index = 0 }) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
-      className="h-full"
-    >
+    <div ref={cardRef} className="h-full">
       <SpotlightCard className="group h-full rounded-xl glass-card-hover">
         <div
           className="flex flex-col h-full"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          {/* Auto-Sliding & Swipeable Image Stage */}
+          {/* Auto-Sliding & Swipeable Image Stage (lightweight GPU render) */}
           <div
             className="relative aspect-[3/4] overflow-hidden rounded-t-xl bg-obsidian-900 select-none"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
             <Link to={`/product/${product.id}`} className="block w-full h-full relative">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.img
-                  key={`${product.id}-${imgIdx}`}
-                  src={slides[imgIdx]}
-                  alt={product.name}
-                  loading="lazy"
-                  decoding="async"
-                  initial={{ opacity: 0.35, scale: 1.03 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.35 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 w-full h-full object-cover object-top"
-                />
-              </AnimatePresence>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
+              <img
+                src={slides[imgIdx]}
+                alt={product.name}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
             </Link>
 
             {/* Top Badges */}
             <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
               {product.badge && (
-                <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[9px] font-mono font-semibold uppercase tracking-[0.14em] bg-white/95 backdrop-blur-md text-olive-900 border border-[#DFE2D8] rounded-sm shadow-sm w-fit">
+                <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[9px] font-mono font-semibold uppercase tracking-[0.14em] bg-white/95 text-olive-900 border border-[#DFE2D8] rounded-sm shadow-sm w-fit">
                   {product.badge}
                 </span>
               )}
@@ -109,10 +110,10 @@ export default function ProductCard({ product, index = 0 }) {
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-2.5 right-2.5 z-10 h-10 w-10 rounded-full backdrop-blur-md flex items-center justify-center border transition-all duration-300 shadow-sm ${
+              className={`absolute top-2.5 right-2.5 z-10 h-10 w-10 rounded-full flex items-center justify-center border transition-colors duration-200 shadow-sm ${
                 wished
                   ? 'bg-olive-400 border-olive-400 text-white'
-                  : 'bg-white/90 border-[#DFE2D8] text-bone-100 hover:border-olive-400 hover:text-olive-400'
+                  : 'bg-white/95 border-[#DFE2D8] text-bone-100 hover:border-olive-400 hover:text-olive-400'
               }`}
               aria-label="Toggle wishlist"
             >
@@ -216,6 +217,6 @@ export default function ProductCard({ product, index = 0 }) {
           </div>
         </div>
       </SpotlightCard>
-    </motion.div>
+    </div>
   )
 }

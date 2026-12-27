@@ -77,6 +77,7 @@ export default function ReelsSection() {
           {enriched.map((reel) => (
             <div
               key={reel.id}
+              style={{ contain: 'layout paint' }}
               className="shrink-0 w-[82vw] sm:w-[320px] aspect-[9/15] max-h-[540px] snap-start rounded-2xl overflow-hidden bg-[#141714] border border-[#E4E6DE] shadow-[0_12px_36px_-18px_rgba(20,23,20,0.22)] relative"
             >
               {reel.embedUrl ? (

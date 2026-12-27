@@ -405,6 +405,8 @@ export default function HomePage() {
                   <img
                     src={cat.image_url || '/images/prod-chiffon.jpg'}
                     alt={cat.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
@@ -527,6 +529,7 @@ export default function HomePage() {
                       src={b.image || '/images/prod-chiffon.jpg'}
                       alt={b.name}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -592,8 +595,8 @@ export default function HomePage() {
               </div>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-                {brandWiseProducts.slice(0, 8).map((p, i) => (
-                  <ProductCard key={`bw-${p.id}`} product={p} index={i} />
+                {brandWiseProducts.slice(0, 4).map((p, i) => (
+                  <ProductCard key={`bw-${p.id}`} product={p} index={i} autoSlide={false} />
                 ))}
               </div>
             </div>

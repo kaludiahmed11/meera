@@ -28,11 +28,11 @@ export function BrandLogo({ size = 'md', showText = true, subtitle = 'Couture & 
   )
 }
 
-// ── Cinematic Preloader ────────────────────────────────────────────────
+// ── Cinematic Preloader (fast, non-blocking) ───────────────────────────
 export function Preloader({ onDone }) {
   const [done, setDone] = useState(false)
   useEffect(() => {
-    const t = setTimeout(() => { setDone(true); onDone?.() }, 1050)
+    const t = setTimeout(() => { setDone(true); onDone?.() }, 420)
     return () => clearTimeout(t)
   }, [onDone])
 
@@ -40,7 +40,7 @@ export function Preloader({ onDone }) {
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      animate={{ opacity: 0, transition: { duration: 0.5, delay: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+      animate={{ opacity: 0, transition: { duration: 0.25, delay: 0.15, ease: 'easeOut' } }}
       className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-white pointer-events-none"
     >
       <motion.div
@@ -69,13 +69,13 @@ export function Preloader({ onDone }) {
 }
 
 // ── Scroll Reveal Wrapper ──────────────────────────────────────────────
-export function Reveal({ children, delay = 0, y = 28, className = '' }) {
+export function Reveal({ children, delay = 0, y = 20, className = '' }) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.15), ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -119,13 +119,14 @@ export function CounterStat({ target, suffix = '', label }) {
   )
 }
 
-// ── Cursor Spotlight Card ──────────────────────────────────────────────
+// ── Cursor Spotlight Card (Desktop hover only — zero mobile overhead) ──
 export function SpotlightCard({ children, className = '' }) {
   const ref = useRef(null)
   const [pos, setPos] = useState({ x: -200, y: -200 })
   const [hovered, setHovered] = useState(false)
 
   const handleMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return
     if (!ref.current) return
     const rect = ref.current.getBoundingClientRect()
     setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
@@ -140,7 +141,7 @@ export function SpotlightCard({ children, className = '' }) {
       className={`relative overflow-hidden ${className}`}
     >
       <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300 z-0"
+        className="pointer-events-none absolute inset-0 hidden lg:block transition-opacity duration-300 z-0"
         style={{
           opacity: hovered ? 1 : 0,
           background: `radial-gradient(300px circle at ${pos.x}px ${pos.y}px, rgba(46,79,36,0.06), transparent 70%)`,
