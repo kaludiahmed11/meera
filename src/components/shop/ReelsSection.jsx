@@ -20,6 +20,15 @@ function getInstagramEmbedUrl(url) {
   return `https://www.instagram.com/reel/${match[1]}/embed/`
 }
 
+function shuffleReels(list) {
+  const arr = [...list]
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
 export default function ReelsSection() {
   const { settings } = useStore()
   const [reels, setReels] = useState([])
@@ -28,7 +37,7 @@ export default function ReelsSection() {
   const igHandle = (settings?.instagram || 'pakistanisuits_wholesaler').replace(/^@/, '')
 
   useEffect(() => {
-    const load = () => fetchReels(false).then(setReels)
+    const load = () => fetchReels(false).then((list) => setReels(shuffleReels(list || [])))
     load()
     window.addEventListener('meera-db-updated', load)
     return () => window.removeEventListener('meera-db-updated', load)
