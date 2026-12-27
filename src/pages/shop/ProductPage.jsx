@@ -140,39 +140,81 @@ export default function ProductPage() {
                   Wholesale · MOQ {product.moq || 4}
                 </button>
               </div>
-              <div className="flex items-baseline justify-between">
-                <div className="flex items-baseline gap-3">
-                  <span className="font-mono text-3xl font-semibold text-olive-200">{formatPrice(unitPrice)}</span>
-                  {buyerMode === 'retail' && product.original_price > product.price && (
-                    <span className="font-mono text-sm text-bone-500 line-through">{formatPrice(product.original_price)}</span>
-                  )}
-                  {buyerMode === 'wholesale' && <span className="text-xs font-mono text-olive-300">/ piece (export slab)</span>}
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold border ${
-                    Number(product.stock) <= 0
-                      ? 'bg-red-50 text-red-700 border-red-200'
-                      : Number(product.stock) <= Number(product.low_stock_threshold || 5)
-                        ? 'bg-amber-50 text-amber-800 border-amber-200'
-                        : 'bg-olive-100/80 text-olive-900 border-olive-300/40'
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      Number(product.stock) <= 0
-                        ? 'bg-red-500'
-                        : Number(product.stock) <= Number(product.low_stock_threshold || 5)
-                          ? 'bg-amber-500'
-                          : 'bg-olive-500'
-                    }`}
-                  />
-                  {Number(product.stock) <= 0
-                    ? 'Out of Stock'
-                    : Number(product.stock) <= Number(product.low_stock_threshold || 5)
-                      ? `Only ${product.stock} left in stock`
-                      : `${product.stock} in stock · Ready in Surat`}
-                </span>
+              <div className="flex items-baseline gap-3 flex-wrap">
+                <span className="font-mono text-3xl font-semibold text-olive-900">{formatPrice(unitPrice)}</span>
+                {buyerMode === 'retail' && product.original_price > product.price && (
+                  <span className="font-mono text-sm text-bone-500 line-through">{formatPrice(product.original_price)}</span>
+                )}
+                {buyerMode === 'wholesale' && <span className="text-xs font-mono text-olive-300">/ piece (export slab)</span>}
               </div>
+
+              {/* High-visibility Live Inventory Status Card */}
+              {(() => {
+                const stockNum = Number(product.stock || 0)
+                const lowThr = Number(product.low_stock_threshold || 5)
+                const isOut = stockNum <= 0
+                const isLow = !isOut && stockNum <= lowThr
+                const barPct = isOut ? 0 : isLow ? Math.max(12, Math.min(35, (stockNum / Math.max(lowThr * 2, 10)) * 100)) : Math.min(100, Math.max(45, stockNum * 5))
+                return (
+                  <div
+                    className={`mt-4 rounded-xl border px-3.5 py-3 space-y-2 ${
+                      isOut
+                        ? 'bg-red-50 border-red-300 text-red-800'
+                        : isLow
+                          ? 'bg-amber-50 border-amber-300 text-amber-900'
+                          : 'bg-[#EFF5EA] border-[#B9CFA9] text-[#1D3517]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold">
+                        <span className="relative flex h-2.5 w-2.5 shrink-0">
+                          {!isOut && (
+                            <span
+                              className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${
+                                isLow ? 'bg-amber-500' : 'bg-emerald-500'
+                              }`}
+                            />
+                          )}
+                          <span
+                            className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                              isOut ? 'bg-red-600' : isLow ? 'bg-amber-500' : 'bg-emerald-600'
+                            }`}
+                          />
+                        </span>
+                        {isOut
+                          ? 'Out of Stock — Currently Unavailable'
+                          : isLow
+                            ? `Hurry! Only ${stockNum} ${stockNum === 1 ? 'piece' : 'pieces'} left`
+                            : `${stockNum} ${stockNum === 1 ? 'piece' : 'pieces'} in stock · Ready to ship`}
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider shrink-0 ${
+                          isOut
+                            ? 'bg-red-600 text-white'
+                            : isLow
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-[#26421F] text-white'
+                        }`}
+                      >
+                        {isOut ? 'Sold Out' : isLow ? 'Low Stock' : 'Available'}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-black/10 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          isOut ? 'bg-red-500' : isLow ? 'bg-amber-500' : 'bg-emerald-600'
+                        }`}
+                        style={{ width: `${barPct}%` }}
+                      />
+                    </div>
+                    {isOut && (
+                      <p className="text-[11px] text-red-700/90">
+                        This design is temporarily sold out. Tap <strong>Order on WhatsApp</strong> below to ask about restock.
+                      </p>
+                    )}
+                  </div>
+                )
+              })()}
             </div>
 
             {/* Sizes */}

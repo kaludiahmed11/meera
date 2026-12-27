@@ -187,16 +187,16 @@ export default function ProductCard({ product, index = 0, autoSlide = true }) {
                   </div>
                 </div>
                 {outOfStock ? (
-                  <span className="text-[8.5px] sm:text-[9px] font-mono uppercase tracking-wider text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded font-semibold shrink-0">
-                    Out of Stock
+                  <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-wide text-red-700 bg-red-50 border border-red-300 px-2 py-0.5 rounded-full font-bold shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-600" /> Out of Stock
                   </span>
                 ) : lowStock ? (
-                  <span className="text-[8.5px] sm:text-[9px] font-mono uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-semibold shrink-0">
-                    Only {product.stock} left
+                  <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-wide text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full font-bold shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> {product.stock} Left
                   </span>
                 ) : (
-                  <span className="text-[8.5px] sm:text-[9px] font-mono uppercase tracking-wider text-olive-700 bg-olive-100/70 border border-olive-300/30 px-1.5 py-0.5 rounded font-medium shrink-0">
-                    {product.stock} in stock
+                  <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-wide text-[#1D3517] bg-[#EFF5EA] border border-[#B9CFA9] px-2 py-0.5 rounded-full font-bold shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> {product.stock} In Stock
                   </span>
                 )}
               </div>
