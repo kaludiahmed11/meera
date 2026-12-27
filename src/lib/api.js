@@ -608,23 +608,27 @@ function compressImageToDataUrl(file, maxWidth = 1600, quality = 0.78) {
   })
 }
 
-// ── MEDIA UPLOAD (Cloudflare R2 or Compressed DataURL Preview) ────────
+// ── MEDIA UPLOAD (Cloudflare R2 when bound, else free compressed D1-ready DataURL) ──
 export async function uploadMedia(file, folder = 'products') {
   const mode = await ensureMode()
   if (mode === 'cloudflare') {
-    const fd = new FormData()
-    fd.append('file', file)
-    fd.append('folder', folder)
-    return cfFetch('/upload', { method: 'POST', body: fd })
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('folder', folder)
+      return await cfFetch('/upload', { method: 'POST', body: fd })
+    } catch {
+      // R2 not activated (no card needed) — fall back to compressed inline image stored in D1
+    }
   }
   if (file.type && file.type.startsWith('image/')) {
-    const maxW = folder === 'hero' ? 1600 : 1080
-    const url = await compressImageToDataUrl(file, maxW, 0.78)
-    return { url, key: `local/${file.name}` }
+    const maxW = folder === 'hero' ? 1440 : 960
+    const url = await compressImageToDataUrl(file, maxW, 0.72)
+    return { url, key: `inline/${file.name}` }
   }
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = () => resolve({ url: reader.result, key: `local/${file.name}` })
+    reader.onload = () => resolve({ url: reader.result, key: `inline/${file.name}` })
     reader.onerror = reject
     reader.readAsDataURL(file)
   })
