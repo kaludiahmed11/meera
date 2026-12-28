@@ -119,22 +119,19 @@ export default function ProductForm() {
           {/* Pricing & Live Margin Intelligence */}
           <div className="glass-card rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-medium text-bone-100 flex items-center gap-2"><Sparkles size={15} className="text-olive-300" /> Dual Pricing &amp; Margin Engine</h3>
+              <h3 className="font-medium text-bone-100 flex items-center gap-2"><Sparkles size={15} className="text-olive-300" /> Pricing &amp; Inventory</h3>
               <div className="flex gap-3 text-[11px] font-mono">
-                <span className="text-olive-300">Retail Margin: <strong>{retailMargin}%</strong></span>
-                <span className="text-bone-300">B2B Margin: <strong>{wholesaleMargin}%</strong></span>
+                <span className="text-olive-300">Margin: <strong>{retailMargin}%</strong></span>
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div><label className="label-dark">Retail Price (₹)</label><input type="number" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="input-dark font-mono" /></div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div><label className="label-dark">Selling Price (₹)</label><input type="number" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="input-dark font-mono" /></div>
               <div><label className="label-dark">MRP / Compare (₹)</label><input type="number" value={form.original_price || ''} onChange={e => setForm({ ...form, original_price: Number(e.target.value) })} className="input-dark font-mono" /></div>
-              <div><label className="label-dark">Wholesale B2B (₹)</label><input type="number" value={form.wholesale_price || ''} onChange={e => setForm({ ...form, wholesale_price: Number(e.target.value) })} className="input-dark font-mono" /></div>
               <div><label className="label-dark">Unit Cost (₹)</label><input type="number" value={form.cost_price || ''} onChange={e => setForm({ ...form, cost_price: Number(e.target.value) })} className="input-dark font-mono" /></div>
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div><label className="label-dark">Wholesale MOQ</label><input type="number" value={form.moq} onChange={e => setForm({ ...form, moq: Number(e.target.value) })} className="input-dark font-mono" /></div>
-              <div><label className="label-dark">Stock Qty</label><input type="number" value={form.stock} onChange={e => setForm({ ...form, stock: Number(e.target.value) })} className="input-dark font-mono" /></div>
-              <div><label className="label-dark">Low-Stock Alert</label><input type="number" value={form.low_stock_threshold} onChange={e => setForm({ ...form, low_stock_threshold: Number(e.target.value) })} className="input-dark font-mono" /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className="label-dark">Stock Qty</label><input type="number" min={0} value={form.stock} onChange={e => setForm({ ...form, stock: Number(e.target.value) })} className="input-dark font-mono" /></div>
+              <div><label className="label-dark">Low-Stock Alert</label><input type="number" min={0} value={form.low_stock_threshold} onChange={e => setForm({ ...form, low_stock_threshold: Number(e.target.value) })} className="input-dark font-mono" /></div>
             </div>
           </div>
 

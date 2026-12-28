@@ -126,7 +126,7 @@ export default function ProductsAdmin() {
                   </button>
                 </th>
                 <th className="py-4 pr-3">Product</th>
-                <th className="py-4 pr-3">Retail / B2B</th>
+                <th className="py-4 pr-3">Price</th>
                 <th className="py-4 pr-3">Margin</th>
                 <th className="py-4 pr-3">Stock</th>
                 <th className="py-4 pr-3">Status</th>
@@ -155,7 +155,9 @@ export default function ProductsAdmin() {
                     </td>
                     <td className="py-3 pr-3 font-mono">
                       <div className="text-bone-100">₹{Number(p.price).toLocaleString('en-IN')}</div>
-                      <div className="text-[10px] text-olive-300">B2B ₹{Number(p.wholesale_price || p.price).toLocaleString('en-IN')} (MOQ {p.moq})</div>
+                      {p.original_price > p.price && (
+                        <div className="text-[10px] text-bone-500 line-through">₹{Number(p.original_price).toLocaleString('en-IN')}</div>
+                      )}
                     </td>
                     <td className="py-3 pr-3 font-mono">
                       {margin !== null ? (

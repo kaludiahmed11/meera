@@ -11,7 +11,6 @@ const NAV_ITEMS = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
   { to: '/admin/products', icon: Package, label: 'Products & Stock' },
   { to: '/admin/orders', icon: ShoppingBag, label: 'Orders & Invoices' },
-  { to: '/admin/inquiries', icon: Globe2, label: 'B2B Inquiries' },
   { to: '/admin/customers', icon: Users, label: 'Customers CRM' },
   { to: '/admin/coupons', icon: Percent, label: 'Coupons & Offers' },
   { to: '/admin/categories', icon: Tag, label: 'Categories & Brands' },

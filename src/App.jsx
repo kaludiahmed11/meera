@@ -75,7 +75,7 @@ function AppShell() {
           <Route path="products/new" element={<ProductForm />} />
           <Route path="products/edit/:id" element={<ProductForm />} />
           <Route path="orders" element={<OrdersAdmin />} />
-          <Route path="inquiries" element={<InquiriesAdmin />} />
+          <Route path="inquiries" element={<Navigate to="/admin" replace />} />
           <Route path="customers" element={<CustomersAdmin />} />
           <Route path="coupons" element={<CouponsAdmin />} />
           <Route path="categories" element={<CategoriesAdmin />} />

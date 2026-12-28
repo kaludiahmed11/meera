@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, ShoppingBag, Heart, Layers, ShieldCheck, Truck, MessageCircle, Star, Check, Plus, Minus } from 'lucide-react'
+import { ArrowLeft, ShoppingBag, Heart, Layers, ShieldCheck, Truck, MessageCircle, Star, Check, Plus, Minus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { fetchProductById, fetchProducts } from '../../lib/api'
 import { useStore } from '../../context/StoreContext'
 import Navbar from '../../components/shop/Navbar'
@@ -79,6 +79,15 @@ export default function ProductPage() {
 
   const wished = wishlist.includes(product.id)
   const unitPrice = getActivePrice(product)
+  const gallery = (product.images || []).filter(Boolean)
+  const totalImgs = gallery.length
+  const goToImg = (idx) => {
+    if (!totalImgs) return
+    const next = (idx + totalImgs) % totalImgs
+    setImgIdx(next)
+    if (product.colors?.[next]) setColor(product.colors[next])
+  }
+  let touchStartX = null
 
   return (
     <div className="min-h-screen bg-obsidian-950 text-bone-100 overflow-x-clip">
@@ -89,20 +98,57 @@ export default function ProductPage() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Gallery */}
+          {/* Swipeable Gallery */}
           <div className="lg:col-span-6 space-y-3">
-            <div className="aspect-[3/4] rounded-2xl overflow-hidden border border-olive-500/20 bg-obsidian-900">
-              <img src={product.images?.[imgIdx] || '/images/prod-chiffon.jpg'} alt={product.name} className="w-full h-full object-cover" />
+            <div
+              className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-olive-500/20 bg-obsidian-900 select-none touch-pan-y"
+              onTouchStart={(e) => { touchStartX = e.touches[0].clientX }}
+              onTouchEnd={(e) => {
+                if (touchStartX === null || totalImgs < 2) return
+                const dx = e.changedTouches[0].clientX - touchStartX
+                if (Math.abs(dx) > 35) goToImg(dx < 0 ? imgIdx + 1 : imgIdx - 1)
+                touchStartX = null
+              }}
+            >
+              <img
+                src={gallery[imgIdx] || '/images/prod-chiffon.jpg'}
+                alt={product.name}
+                className="w-full h-full object-cover object-top transition-opacity duration-200"
+              />
+              {totalImgs > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => goToImg(imgIdx - 1)}
+                    aria-label="Previous design"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 text-bone-100 shadow-md border border-[#E3E5DC] flex items-center justify-center hover:bg-white active:scale-95 transition"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToImg(imgIdx + 1)}
+                    aria-label="Next design"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 text-bone-100 shadow-md border border-[#E3E5DC] flex items-center justify-center hover:bg-white active:scale-95 transition"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                  <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 text-white font-mono text-[10px] font-semibold backdrop-blur-sm">
+                    {imgIdx + 1} / {totalImgs}
+                  </span>
+                </>
+              )}
             </div>
-            {product.images?.length > 1 && (
-              <div className="flex gap-3">
-                {product.images.map((src, i) => (
+            {totalImgs > 1 && (
+              <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                {gallery.map((src, i) => (
                   <button
                     key={i}
-                    onClick={() => setImgIdx(i)}
-                    className={`w-24 aspect-[3/4] rounded-xl overflow-hidden border transition ${imgIdx === i ? 'border-olive-300' : 'border-olive-500/20 opacity-60 hover:opacity-100'}`}
+                    type="button"
+                    onClick={() => goToImg(i)}
+                    className={`shrink-0 w-16 sm:w-20 aspect-[3/4] rounded-xl overflow-hidden border-2 transition ${imgIdx === i ? 'border-olive-400 scale-[1.03]' : 'border-transparent opacity-60 hover:opacity-100'}`}
                   >
-                    <img src={src} alt="" className="w-full h-full object-cover" />
+                    <img src={src} alt={`Design ${i + 1}`} loading="lazy" className="w-full h-full object-cover object-top" />
                   </button>
                 ))}
               </div>
@@ -225,10 +271,10 @@ export default function ProductPage() {
               <div className="mt-5">
                 <div className="label-dark">Shade</div>
                 <div className="flex flex-wrap gap-2">
-                  {product.colors.map((c) => (
+                  {product.colors.map((c, ci) => (
                     <button
                       key={c}
-                      onClick={() => setColor(c)}
+                      onClick={() => { setColor(c); if (ci < totalImgs) setImgIdx(ci) }}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs border transition ${
                         color === c ? 'border-olive-300 bg-olive-400/15 text-olive-200' : 'border-olive-500/20 text-bone-400'
                       }`}
