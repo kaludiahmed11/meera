@@ -56,10 +56,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 text-sm text-[#B7C3B0]">
               <li>
-                <Link to="/wholesale" className="hover:text-white transition">Wholesale &amp; Export Program</Link>
-              </li>
-              <li>
-                <button onClick={() => openInquiry('')} className="hover:text-white transition">Request Bulk Rate Card</button>
+                <Link to="/shop" className="hover:text-white transition">Shop All Designs</Link>
               </li>
               <li>
                 <a href={waLink('Hi Meera Enterprise! I want to track my order or inquire about shipping.')} target="_blank" rel="noreferrer" className="hover:text-white inline-flex items-center gap-1 transition">

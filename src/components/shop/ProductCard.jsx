@@ -94,14 +94,9 @@ export default function ProductCard({ product, index = 0, autoSlide = true }) {
                   {product.badge}
                 </span>
               )}
-              {discountPct > 0 && buyerMode === 'retail' && (
+              {discountPct > 0 && (
                 <span className="px-1.5 py-0.5 text-[8.5px] sm:text-[9px] font-mono font-semibold bg-olive-400 text-white rounded-sm w-fit shadow-sm">
                   -{discountPct}%
-                </span>
-              )}
-              {buyerMode === 'wholesale' && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[8.5px] sm:text-[9px] font-mono font-semibold bg-olive-950 text-white rounded-sm w-fit shadow-sm">
-                  <Layers size={9} /> MOQ {product.moq || 4}
                 </span>
               )}
             </div>
@@ -173,13 +168,10 @@ export default function ProductCard({ product, index = 0, autoSlide = true }) {
                 <div className="min-w-0">
                   <div className="font-mono text-xs sm:text-sm font-semibold text-bone-100 flex items-center flex-wrap gap-x-1.5">
                     <span>{Number(activePrice) > 0 ? formatPrice(activePrice) : 'Ask Price'}</span>
-                    {buyerMode === 'retail' && Number(activePrice) > 0 && product.original_price > product.price && (
+                    {Number(activePrice) > 0 && product.original_price > product.price && (
                       <span className="text-[10px] font-normal text-bone-500 line-through">
                         {formatPrice(product.original_price)}
                       </span>
-                    )}
-                    {buyerMode === 'wholesale' && Number(activePrice) > 0 && (
-                      <span className="text-[9px] font-normal text-olive-300">/ pc</span>
                     )}
                   </div>
                   <div className="text-[9px] sm:text-[10px] text-bone-500 mt-0.5 truncate">
@@ -209,7 +201,7 @@ export default function ProductCard({ product, index = 0, autoSlide = true }) {
                   className="gold-btn-sheen w-full h-9 sm:h-10 rounded-lg bg-olive-400 hover:bg-olive-900 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed text-white text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow-sm"
                 >
                   <ShoppingBag size={13} />
-                  {outOfStock ? 'Out of Stock' : buyerMode === 'wholesale' ? `Add Set (MOQ ${product.moq || 4})` : 'Add to Bag'}
+                  {outOfStock ? 'Out of Stock' : 'Add to Bag'}
                 </button>
               ) : (
                 <a

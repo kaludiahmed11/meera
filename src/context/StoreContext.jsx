@@ -42,7 +42,8 @@ function safeJSON(key, fallback) {
 export function StoreProvider({ children }) {
   const [settings, setSettings] = useState(INITIAL_SETTINGS)
   const [currency, setCurrency] = useState(() => safeGet('meera_currency', 'INR'))
-  const [buyerMode, setBuyerModeState] = useState(() => safeGet('meera_buyer_mode', 'retail'))
+  // Storefront is retail-only; wholesale inquiries are handled directly via contact number on homepage
+  const [buyerMode, setBuyerModeState] = useState('retail')
   const [cart, setCart] = useState(() => {
     const parsed = safeJSON('meera_cart', [])
     return Array.isArray(parsed) ? parsed : []

@@ -91,7 +91,7 @@ export default function ShopPage() {
                     : categories.find(c => c.slug === category)?.name || category}
             </h1>
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-bone-400 mt-3">
-              {filtered.length} designs · Showing {buyerMode === 'wholesale' ? 'wholesale export pricing' : 'retail pricing'}
+              {filtered.length} {filtered.length === 1 ? 'design' : 'designs'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
@@ -132,14 +132,6 @@ export default function ShopPage() {
             <option value="Semi-Stitched">Semi-Stitched</option>
             <option value="Stitched">Stitched</option>
           </select>
-          <button
-            onClick={() => setBuyerMode(buyerMode === 'retail' ? 'wholesale' : 'retail')}
-            className={`px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase border transition ${
-              buyerMode === 'wholesale' ? 'bg-olive-400 text-white border-olive-300 font-semibold' : 'border-olive-500/25 text-olive-200'
-            }`}
-          >
-            {buyerMode === 'wholesale' ? 'B2B Mode: ON' : 'Switch to B2B Rates'}
-          </button>
           {(category !== 'all' || brand !== 'all' || search || stitch !== 'all' || onlyWish) && (
             <button
               onClick={() => { setParams({}); setStitch('all') }}

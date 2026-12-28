@@ -49,7 +49,6 @@ export default function Navbar() {
     { label: 'Catalogue', to: '/shop' },
     { label: 'Pakistani Suits', to: '/shop?category=pakistani-suits' },
     { label: 'Bridal', to: '/shop?category=bridal-lehengas' },
-    { label: 'Wholesale', to: '/wholesale' },
   ]
 
   return (
@@ -126,28 +125,6 @@ export default function Navbar() {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Retail / Wholesale Export Toggle */}
-            <div className="hidden xl:flex items-center bg-obsidian-900 border border-[#DFE2D8] rounded-full p-0.5">
-              {['retail', 'wholesale'].map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setBuyerMode(m)}
-                  className={`relative px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] rounded-full transition-colors ${
-                    buyerMode === m ? 'text-white' : 'text-bone-400 hover:text-bone-100'
-                  }`}
-                >
-                  {buyerMode === m && (
-                    <motion.span
-                      layoutId="mode-pill"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 bg-olive-400 rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{m === 'wholesale' ? 'Export / B2B' : 'Retail'}</span>
-                </button>
-              ))}
-            </div>
-
             {/* Currency Switcher */}
             <div className="hidden sm:flex items-center gap-1 bg-obsidian-900 border border-olive-500/20 rounded-lg px-2 py-1.5">
               <Globe size={13} className="text-olive-400" />
@@ -307,19 +284,6 @@ export default function Navbar() {
                 <button onClick={() => setMenuOpen(false)} className="text-bone-400 hover:text-bone-100">
                   <X size={22} />
                 </button>
-              </div>
-              <div className="flex gap-2 mt-5 p-1 bg-obsidian-900 rounded-lg border border-[#DFE2D8]">
-                {['retail', 'wholesale'].map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setBuyerMode(m)}
-                    className={`flex-1 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] rounded-md transition ${
-                      buyerMode === m ? 'bg-olive-400 text-white' : 'text-bone-400'
-                    }`}
-                  >
-                    {m === 'wholesale' ? 'Export B2B' : 'Retail'}
-                  </button>
-                ))}
               </div>
               <nav className="mt-6 flex flex-col">
                 {navLinks.map((l) => (

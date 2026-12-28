@@ -347,7 +347,7 @@ export default function HomePage() {
           {[
             [Globe2, '40+ Countries Exported', 'DHL / FedEx air cargo from Surat'],
             [ShieldCheck, '100% Authentic Labels', 'Sealed designer catalogs only'],
-            [Layers, 'Retail & Bulk Wholesale', 'Single pieces to full export sets'],
+            [Layers, 'Worldwide Shipping', 'Insured delivery to 40+ countries'],
             [Truck, 'Express Dispatch', 'Video quality check before packing'],
           ].map(([Icon, title, sub]) => (
             <div key={title} className="flex items-center gap-3.5 px-5 sm:px-8 py-5 hover:bg-olive-500/[0.05] transition">
@@ -452,23 +452,6 @@ export default function HomePage() {
               <h2 className="font-serif text-4xl sm:text-5xl font-light">
                 Signature <em className="italic gold-shimmer-text">Arrivals</em>
               </h2>
-            </div>
-
-            {/* Pricing Mode Quick Toggle */}
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="inline-flex items-center p-1 rounded-full bg-obsidian-950 border border-olive-500/25">
-                {['retail', 'wholesale'].map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setBuyerMode(m)}
-                    className={`px-4 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.16em] transition ${
-                      buyerMode === m ? 'bg-olive-400 text-white' : 'text-bone-400 hover:text-bone-100'
-                    }`}
-                  >
-                    {m === 'wholesale' ? 'Wholesale Rates' : 'Retail Rates'}
-                  </button>
-                ))}
-              </div>
             </div>
           </Reveal>
 
@@ -655,9 +638,9 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap gap-3.5">
-              <button onClick={() => openInquiry('')} className="btn-olive">
-                Start Wholesale Inquiry <ArrowRight size={14} />
-              </button>
+              <Link to="/shop" className="btn-olive">
+                Explore Collection <ArrowRight size={14} />
+              </Link>
               <a
                 href={waLink('Hi Meera Enterprise! I would like to schedule a WhatsApp video call to see your latest collection.')}
                 target="_blank"
@@ -706,29 +689,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 8. DRAMATIC EXPORT CTA BANNER ═══ */}
+      {/* ═══ 8. SIMPLE WHOLESALE INQUIRY CONTACT BANNER ═══ */}
       <section className="relative py-16 sm:py-24 overflow-hidden border-t border-[#E5E7DF] bg-olive-100/50">
         <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-60" />
-        <div className="relative z-10 max-w-3xl mx-auto px-4 text-center space-y-6">
-          <div className="eyebrow justify-center">Wholesale · Export · Retail</div>
-          <h2 className="font-serif text-4xl sm:text-6xl font-light leading-tight text-bone-100">
-            Ready to source <em className="italic text-olive-300">authentic couture</em> directly from Surat?
+        <div className="relative z-10 max-w-2xl mx-auto px-4 text-center space-y-5">
+          <div className="eyebrow justify-center">Wholesale Inquiries</div>
+          <h2 className="font-serif text-3xl sm:text-5xl font-light leading-tight text-bone-100">
+            For <em className="italic gold-shimmer-text">Wholesale Inquiries</em>,<br />
+            Please Contact Us
           </h2>
-          <p className="text-bone-300 text-sm sm:text-base max-w-xl mx-auto">
-            Receive today’s live catalog PDFs, wholesale MOQ slabs, and international shipping estimates straight on WhatsApp.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3.5 pt-3">
+          <a
+            href={`tel:+${settings?.whatsapp || '918141613360'}`}
+            className="inline-block font-mono text-2xl sm:text-4xl font-semibold tracking-wider text-olive-900 hover:text-olive-400 transition"
+          >
+            +91 {(settings?.whatsapp || '918141613360').replace(/^91/, '')}
+          </a>
+          <div className="flex flex-wrap justify-center gap-3.5 pt-2">
             <a
-              href={waLink('Hi Meera Enterprise! Please share today’s latest catalog PDF & wholesale rate card.')}
+              href={waLink('Hi Meera Enterprise! I have a wholesale inquiry.')}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 bg-wa text-white font-semibold uppercase tracking-[0.18em] text-[11px] px-8 py-4 hover:brightness-95 transition shadow-sm"
+              className="inline-flex items-center gap-2 bg-wa text-white font-semibold uppercase tracking-[0.18em] text-[11px] px-8 py-4 hover:brightness-95 transition shadow-sm rounded-lg"
             >
-              <MessageCircle size={16} /> Order on WhatsApp
+              <MessageCircle size={16} /> WhatsApp Us
             </a>
-            <button onClick={() => openInquiry('')} className="btn-olive px-8 py-4">
-              Request Export Rate Card
-            </button>
           </div>
         </div>
       </section>

@@ -175,7 +175,7 @@ export default function CartDrawer() {
                   {step === 'bag' ? 'Your Bag' : step === 'checkout' ? 'Checkout & Dispatch' : 'Order Placed'}
                 </h2>
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-olive-300">
-                  {buyerMode === 'wholesale' ? 'Wholesale Export Rates' : 'Retail Order'}
+                  Order Summary
                 </p>
               </div>
               <button

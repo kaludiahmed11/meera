@@ -65,7 +65,7 @@ function AppShell() {
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/product/:id" element={<ProductPage />} />
-        <Route path="/wholesale" element={<WholesalePage />} />
+        <Route path="/wholesale" element={<Navigate to="/" replace />} />
 
         {/* Admin Command Center */}
         <Route path="/admin/login" element={<AdminLogin />} />

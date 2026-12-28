@@ -124,28 +124,13 @@ export default function ProductPage() {
 
             <p className="text-bone-300/85 text-sm sm:text-base leading-relaxed mt-4">{product.description}</p>
 
-            {/* Dual Pricing Toggle Card */}
+            {/* Pricing & Availability Card */}
             <div className="glass-card rounded-2xl p-5 mt-6 space-y-4">
-              <div className="flex gap-2 p-1 bg-obsidian-950 rounded-lg border border-olive-500/20">
-                <button
-                  onClick={() => { setBuyerMode('retail'); setQty(1) }}
-                  className={`flex-1 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.15em] transition ${buyerMode === 'retail' ? 'bg-olive-400 text-white' : 'text-bone-400'}`}
-                >
-                  Retail · 1 pc
-                </button>
-                <button
-                  onClick={() => { setBuyerMode('wholesale'); setQty(product.moq || 4) }}
-                  className={`flex-1 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.15em] transition ${buyerMode === 'wholesale' ? 'bg-olive-400 text-white' : 'text-bone-400'}`}
-                >
-                  Wholesale · MOQ {product.moq || 4}
-                </button>
-              </div>
               <div className="flex items-baseline gap-3 flex-wrap">
                 <span className="font-mono text-3xl font-semibold text-olive-900">{formatPrice(unitPrice)}</span>
-                {buyerMode === 'retail' && product.original_price > product.price && (
+                {product.original_price > product.price && (
                   <span className="font-mono text-sm text-bone-500 line-through">{formatPrice(product.original_price)}</span>
                 )}
-                {buyerMode === 'wholesale' && <span className="text-xs font-mono text-olive-300">/ piece (export slab)</span>}
               </div>
 
               {/* High-visibility Live Inventory Status Card */}
@@ -299,18 +284,15 @@ export default function ProductPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mt-3">
+            <div className="mt-3">
               <a
-                href={waLink(`Hi Meera Enterprise! I'm interested in *${product.name}* (SKU: ${product.sku}, Qty: ${qty}, Mode: ${buyerMode}).`)}
+                href={waLink(`Hi Meera Enterprise! I'm interested in *${product.name}* (SKU: ${product.sku}, Qty: ${qty}).`)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-wa text-white font-semibold uppercase tracking-[0.16em] text-[10px]"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-wa text-white font-semibold uppercase tracking-[0.16em] text-[10.5px]"
               >
                 <MessageCircle size={15} /> Order on WhatsApp
               </a>
-              <button onClick={() => openInquiry(product.name)} className="btn-olive-outline rounded-lg py-3">
-                <Layers size={14} /> Custom / Bulk Quote
-              </button>
             </div>
 
             {/* Technical Specs */}
